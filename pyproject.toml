@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-habits"
+version = "0.1.0"
+description = "Learns the follow-ups you keep typing to coding agents and hands them to every new session."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["claude-code", "codex", "coding-agents", "hooks", "habits"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX",
+    "Environment :: Console",
+    "Topic :: Software Development",
+]
+
+[project.scripts]
+agent-habits = "agent_habits.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
