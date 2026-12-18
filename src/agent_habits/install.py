@@ -18,8 +18,16 @@ UNIT_DIR = Path.home() / ".config/systemd/user"
 
 
 def _exe() -> str:
-    found = shutil.which("agent-habits")
+    beside = Path(sys.executable).parent / "agent-habits"  # a venv install, not activated
+    found = shutil.which("agent-habits") or (str(beside) if beside.exists() else None)
     return found or f"{sys.executable} -m agent_habits.cli"
+
+
+def _unit_path() -> str:
+    """systemd user units get a bare PATH; `claude` usually lives in ~/.local/bin or a node bin folder."""
+    dirs = [str(Path(p).parent) for p in (shutil.which("claude"), shutil.which("git"), sys.executable) if p]
+    dirs += ["/usr/local/bin", "/usr/bin", "/bin"]
+    return ":".join(dict.fromkeys(dirs))
 
 
 def _ours(group: dict) -> bool:
@@ -66,7 +74,7 @@ def install(settings: Path, codex: bool = False, timer: bool = False) -> None:
         UNIT_DIR.mkdir(parents=True, exist_ok=True)
         (UNIT_DIR / "agent-habits.service").write_text(
             "[Unit]\nDescription=agent-habits: learn repeated follow-up asks\n\n"
-            f"[Service]\nType=oneshot\nExecStart={exe} nightly\n")
+            f"[Service]\nType=oneshot\nEnvironment=PATH={_unit_path()}\nExecStart={exe} nightly\n")
         (UNIT_DIR / "agent-habits.timer").write_text(
             "[Unit]\nDescription=Run agent-habits hourly\n\n"
             "[Timer]\nOnCalendar=hourly\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n")

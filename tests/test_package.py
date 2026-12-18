@@ -117,6 +117,9 @@ class InstallTest(unittest.TestCase):
         self.assertTrue(data["hooks"]["Stop"][0]["hooks"][0]["command"].endswith(" stop"))
         self.assertTrue(list(self.settings.parent.glob("settings.json.bak-agent-habits-*")))
         self.assertTrue((self.home / ".config/systemd/user/agent-habits.timer").exists())
+        unit = (self.home / ".config/systemd/user/agent-habits.service").read_text()
+        self.assertIn("Environment=PATH=", unit)                          # systemd's own PATH lacks ~/.local/bin
+        self.assertIn(str(Path(sys.executable).parent), unit)
         self.assertEqual(json.loads((self.home / "data/config.json").read_text())["name"], "the developer")
 
         cli(["uninstall", "--settings", str(self.settings)], self.home)
