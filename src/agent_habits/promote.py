@@ -57,9 +57,13 @@ def promote(state: dict, today: str | None = None, word=cluster.word, now: str |
 
     fresh = []
     rule_ids = set()
+    live_cats = {h["category"] for h in habits.values() if h["status"] == "live"}
     for c in cluster.rules(PAIRS, LABELS, since=since):
         hid = habit_id(c["scope"], c["project"], c["category"])
-        if hid in habits or c["category"] in gone or c["category"] in covered or hid in rule_ids:
+        # a rule in a category that already has a live habit (any scope) is a duplicate, decided here, not by
+        # the model, whose verdict on "global rule vs local habit" varied between runs
+        if (hid in habits or c["category"] in gone or c["category"] in covered or c["category"] in live_cats
+                or hid in rule_ids):
             continue
         rule_ids.add(hid)
         evidence = {k: c[k] for k in ("threads", "corrections", "quotes", "first", "last", "triggers", "defaults")}
