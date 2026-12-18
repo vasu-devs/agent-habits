@@ -31,7 +31,8 @@ back once with your finish steps in order (test, show, commit and so on).
 
    A rule said firmly (2 or more) and judged sound becomes a habit from that one message. The step that
    words the habit then checks it again: it turns down a rule the quotes show was really for one task
-   ("ONE-OFF"), or one a live habit already covers ("SAME"). Rules that would let agents push, deploy,
+   ("ONE-OFF"), or one a live habit already covers ("SAME"); a rejection costs no slot. A thread's first
+   message is read for rules too, never counted as a repeat ask. Rules that would let agents push, deploy,
    send, delete, skip a confirmation or open secrets are never learned. The notice tells you which habits
    came from a single message, with your words, so `drop` is an easy call.
 4. **Delivery.**

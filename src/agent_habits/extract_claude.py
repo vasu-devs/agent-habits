@@ -3,7 +3,7 @@
 Claude Code keeps every session as JSONL under ~/.claude/projects/<folder>/<session>.jsonl. A pair links
 one of the developer's typed messages to everything the agent did since their previous message in the same
 session: files it edited, commands it ran, tools it used, and the end of its last reply. The first message
-of a session is a new task, not a follow-up, so it never starts a pair. No model is used.
+of a session is a new task, never a follow-up; it is kept (marked "first") only to be read for stated rules. No model is used.
 """
 from __future__ import annotations
 
@@ -87,6 +87,14 @@ def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[d
                                "project_id": root, "project": title, "prev_run": None, "provider": "claude",
                                "at": e["timestamp"][:19] + "Z", "features": finish(f, tools, last_text),
                                "agent_tail": scrub(tail), "ask": scrub(own[:ASK_CHARS])}
+                elif not started and e.get("timestamp", "") >= since and e.get("uuid") not in skip:
+                    own = own_words(text)  # a session's first message: a new task, but it can state a rule
+                    if len(own.replace("[pasted text]", "").strip()) >= 3 and not has_secret(own):
+                        root, title = _project(cwd or str(path.parent), cache)
+                        yield {"pair_id": e["uuid"], "thread": e.get("sessionId") or path.stem,
+                               "project_id": root, "project": title, "prev_run": None, "provider": "claude",
+                               "at": e["timestamp"][:19] + "Z", "features": {}, "agent_tail": "",
+                               "ask": scrub(own[:ASK_CHARS]), "first": True}
                 started, f, tools, last_text = True, empty(), set(), ""
                 continue
             if e.get("type") != "assistant":

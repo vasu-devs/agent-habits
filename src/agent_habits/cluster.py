@@ -45,7 +45,7 @@ def asks(pairs_path: Path, labels_path: Path, since: str | None = None) -> list[
     for l in read_jsonl(labels_path):
         p = pairs.get(l["pair_id"])
         cat = canonical(l["category"])
-        if p and l["is_followup_ask"] and cat not in ("none", "") and (not since or p["at"] >= since):
+        if p and not p.get("first") and l["is_followup_ask"] and cat not in ("none", "") and (not since or p["at"] >= since):
             out.append(({**l, "category": cat}, p))
     return out
 

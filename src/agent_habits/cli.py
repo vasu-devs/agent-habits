@@ -135,7 +135,7 @@ def write_report(state: dict) -> None:
     pairs = {p["pair_id"]: p for p in read_jsonl(PAIRS)}
     labels = read_jsonl(LABELS)
     week_of = lambda at: (lambda d: (d - timedelta(days=d.weekday())).isoformat())(date.fromisoformat(at[:10]))
-    volume = collections.Counter(week_of(p["at"]) for p in pairs.values())
+    volume = collections.Counter(week_of(p["at"]) for p in pairs.values() if not p.get("first"))
     weeks = collections.defaultdict(collections.Counter)
     for l in labels:
         p = pairs.get(l["pair_id"])

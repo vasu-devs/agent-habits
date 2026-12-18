@@ -54,8 +54,9 @@ class ClaudeTranscriptTest(unittest.TestCase):
             entry("user", "u2", now.format(5), "did you run the tests?"),
         ])
         got = self.pairs()
-        self.assertEqual([p["pair_id"] for p in got], ["u2"])   # the first message starts a task, not a pair
-        p = got[0]
+        self.assertEqual([(p["pair_id"], p.get("first", False)) for p in got], [("u1", True), ("u2", False)])
+        self.assertEqual((got[0]["features"], got[0]["agent_tail"]), ({}, ""))  # kept only to read for rules
+        p = got[1]
         self.assertEqual(p["ask"], "did you run the tests?")
         self.assertIn("page is ready", p["agent_tail"])
         self.assertEqual(p["project"], "app")
@@ -76,7 +77,7 @@ class ClaudeTranscriptTest(unittest.TestCase):
             entry("assistant", "k2", t.format(1), [{"type": "text", "text": "Deployed."}]),
             entry("user", "k3", t.format(2), "use OPENAI_API_KEY=sk-abcdefghijklmnopqrstuvwx next time"),
         ])
-        self.assertEqual(self.pairs(), [])
+        self.assertEqual([(p["pair_id"], p.get("first")) for p in self.pairs()], [("k1", True)])
 
 
     def test_messages_a_host_app_sends_are_not_the_developers(self):
@@ -90,7 +91,7 @@ class ClaudeTranscriptTest(unittest.TestCase):
             rows.append(entry("user", f"m{i}", t.format(n + 1), text))
             n += 2
         self.write("host.jsonl", rows)
-        got = self.pairs()
+        got = [p for p in self.pairs() if not p.get("first")]
         self.assertEqual([p["pair_id"] for p in got], ["m4"])
         self.assertEqual(got[0]["ask"], "why is it red? [pasted text]")
 

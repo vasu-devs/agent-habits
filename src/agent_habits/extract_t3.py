@@ -80,8 +80,13 @@ def iter_pairs(days: float = 45, conn: sqlite3.Connection | None = None, skip: s
             """select run_id from orchestration_v2_projection_runs
                where thread_id=? and ordinal<? and status not in ('rolled_back','queued')
                order by ordinal desc limit 1""", (thread, ordinal)).fetchone()
-        if not prev:
-            continue  # first message of a thread is a new task, not a follow-up
+        if not prev:  # a thread's first message: a new task, never a follow-up, but it can state a rule
+            if not has_secret(own):
+                yield {"pair_id": msg_id, "thread": thread, "project_id": thread_project.get(thread),
+                       "project": projects.get(thread_project.get(thread), "?"), "prev_run": None,
+                       "provider": provider, "at": at[:19] + "Z", "features": {}, "agent_tail": "",
+                       "ask": scrub(own[:ASK_CHARS]), "first": True}
+            continue
         features, agent_text = _features(conn, prev[0])
         if not agent_text:
             continue

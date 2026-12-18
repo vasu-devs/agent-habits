@@ -107,6 +107,9 @@ For follow-up asks also fill:
 - quote: their key words, verbatim, at most 120 characters.
 For non-asks set trigger, expected_default and quote to "" and is_correction to false.
 
+A record with "thread_start" is the first message of a thread: never a follow-up ask (is_followup_ask false,
+category "none"); judge only its standing rule below.
+
 STANDING RULES. Judge this for every message, follow-up ask or not: does {owner} message set a rule for how
 agents should work from now on, beyond the task at hand? It can be explicit ("always", "never", "from now on",
 "every time", "remember this") or plain from context (an angry correction of something no careful agent
@@ -135,7 +138,8 @@ def system_prompt() -> str:
 def _record(p: dict) -> dict:
     f = {k: v for k, v in p["features"].items() if v not in (False, 0, [], "")}
     return {"pair_id": p["pair_id"], "agent_did": f,
-            "agent_reply_tail": p["agent_tail"], "developer_next": p["ask"]}
+            "agent_reply_tail": p["agent_tail"], "developer_next": p["ask"],
+            **({"thread_start": True} if p.get("first") else {})}
 
 
 def _call(batch: list[dict]) -> list[dict]:
