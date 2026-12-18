@@ -40,7 +40,11 @@ def _ours(group: dict) -> bool:
 
 def _backup(settings: Path) -> None:
     if settings.exists():
-        shutil.copy2(settings, settings.with_name(settings.name + f".bak-agent-habits-{time.strftime('%Y%m%d-%H%M%S')}"))
+        base = settings.name + f".bak-agent-habits-{time.strftime('%Y%m%d-%H%M%S')}"
+        dest, n = settings.with_name(base), 1
+        while dest.exists():  # never overwrite an earlier backup, even within the same second
+            dest, n = settings.with_name(f"{base}-{n}"), n + 1
+        shutil.copy2(settings, dest)
 
 
 def install(settings: Path, codex: bool = False, timer: bool = False) -> None:

@@ -126,6 +126,10 @@ class InstallTest(unittest.TestCase):
         cli(["uninstall", "--settings", str(self.settings)], self.home)
         data = json.loads(self.settings.read_text())
         self.assertEqual(data["hooks"], {"SessionStart": [self.other]})
+        backups = sorted(self.settings.parent.glob("settings.json.bak-agent-habits-*"))
+        self.assertEqual(len(backups), 3)                                 # install, install, uninstall: none lost
+        original = {"model": "opus", "hooks": {"SessionStart": [self.other]}}
+        self.assertIn(original, [json.loads(b.read_text()) for b in backups])  # the pre-install file survives
         self.assertFalse((self.home / ".config/systemd/user/agent-habits.timer").exists())
 
     def test_codex_block_is_opt_in_and_removed_on_uninstall(self):
