@@ -141,6 +141,10 @@ class InstallTest(unittest.TestCase):
         cli(["install", "--codex", "--settings", str(self.settings)], self.home)
         from agent_habits import cli as cli_mod
         self.assertTrue(json.loads((data / "config.json").read_text())["codex"])
+        text = agents.read_text()
+        self.assertTrue(text.startswith("# my rules\n"))
+        self.assertIn(cli_mod.BEGIN, text)                                # written at install, not next nightly
+        self.assertIn("[g.commit] Commit finished work locally.", text)
         cli(["uninstall", "--settings", str(self.settings)], self.home)
         self.assertNotIn(cli_mod.BEGIN, agents.read_text())
         self.assertIn("# my rules", agents.read_text())

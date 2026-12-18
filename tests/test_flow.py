@@ -86,7 +86,9 @@ out["block"] = inject.all_projects_block()
 out["ctx_in_a"] = inject.context_for("/srv/a/sub")
 out["ctx_outside"] = inject.context_for("/nowhere")
 agents = home / "AGENTS.md"; agents.write_text("# mine\nkeep me\n")
-cli.CODEX_AGENTS = agents
+(home / "config.json").write_text(json.dumps({"codex": True, "codex_agents": str(agents)}))
+cli.sync_codex(load_state())
+out["agents_before_drop"] = agents.read_text()
 cli.main(["drop", "g.explain_simpler"])
 cli.main(["drop", "pa.write_notes"])
 out["agents_after_drop"] = agents.read_text()
@@ -101,6 +103,12 @@ add("dr_new", "drt_new", "pB", "draft_reply", 30); add("dr_old", "drt0", "pA", "
 out["asked_again"] = promote.asked_since_live(st["habits"]["g.draft_reply"], {p["pair_id"]: p for p in pairs}, labels)
 print(json.dumps(out))
 ''')
+
+
+def cli_mod_begin():
+    sys.path.insert(0, str(SRC))
+    from agent_habits.cli import BEGIN
+    return BEGIN
 
 
 class FlowTest(unittest.TestCase):
@@ -160,6 +168,10 @@ class FlowTest(unittest.TestCase):
         self.assertNotIn("[pa.write_notes]", self.out["ctx_outside"])
 
     def test_drop_removes_from_codex_block_and_keeps_user_text(self):
+        self.assertIn(cli_mod_begin(), self.out["agents_before_drop"])
+        self.assertIn("[pa.write_notes]", self.out["agents_before_drop"])
+        self.assertIn("[g.verify_live]", self.out["agents_before_drop"])
+        self.assertIn("[g.verify_live]", self.out["agents_after_drop"])     # the block is still there
         self.assertIn("keep me", self.out["agents_after_drop"])
         self.assertNotIn("g.explain_simpler", self.out["agents_after_drop"])
         self.assertNotIn("pa.write_notes", self.out["agents_after_drop"])

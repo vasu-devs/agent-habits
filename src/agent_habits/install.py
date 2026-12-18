@@ -56,6 +56,11 @@ def install(settings: Path, codex: bool = False, timer: bool = False) -> None:
         cfg["codex"] = True
     write_json(CONFIG, {**{k: v for k, v in config.DEFAULTS.items() if k in ("name", "source")}, **cfg})
     print(f"settings: {CONFIG} (set \"name\" to how agents should call you)")
+    if codex:
+        from .cli import sync_codex
+        from .store import load_state
+        sync_codex(load_state())
+        print(f"habits written to {config.load()['codex_agents']} (if it exists), and kept in sync by nightly")
 
     if timer:
         UNIT_DIR.mkdir(parents=True, exist_ok=True)
