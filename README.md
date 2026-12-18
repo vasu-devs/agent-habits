@@ -23,6 +23,17 @@ back once with your finish steps in order (test, show, commit and so on).
    A habit stays local to one project unless it shows up across projects. At most 2 new habits are added
    a day. A habit stays until you drop it: if agents do it and you stop asking, that silence means it
    works.
+   **Some things only need saying once.** The labeller also rates every message on its own:
+   - Is it a standing rule ("always…", "never…", "from now on…", or an angry correction of something no
+     careful agent should do), or just an order for this task?
+   - How firmly was it said, from 0 to 3?
+   - Is it sound, meaning a careful engineer would agree agents should do it by default?
+
+   A rule said firmly (2 or more) and judged sound becomes a habit from that one message. The step that
+   words the habit then checks it again: it turns down a rule the quotes show was really for one task
+   ("ONE-OFF"), or one a live habit already covers ("SAME"). Rules that would let agents push, deploy,
+   send, delete, skip a confirmation or open secrets are never learned. The notice tells you which habits
+   came from a single message, with your words, so `drop` is an easy call.
 4. **Delivery.**
    - A Claude Code `SessionStart` hook puts the live habits at the top of every session.
    - A `Stop` hook runs the finish check. It sends an agent back at most once per turn, and only when the

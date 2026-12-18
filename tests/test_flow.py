@@ -50,7 +50,7 @@ flush()
 from agent_habits import promote, inject, cli
 from agent_habits.store import load_state, save_state
 calls = []
-def fake_word(items):
+def fake_word(items, live=None):
     calls.append([i["id"] for i in items])
     return {i["id"]: "line for " + i["id"] for i in items}
 def run(n):

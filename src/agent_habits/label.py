@@ -1,5 +1,5 @@
 """Label pairs with a model: is the developer's message a follow-up ask for something the agent could have
-done unasked, and if so which kind. Runs `claude -p` with no user settings, hooks, MCP or tools.
+done unasked, and if so which kind; and does it state a standing rule, how firmly, and is the rule sound. Runs `claude -p` with no user settings, hooks, MCP or tools.
 Resumable: pairs already in the labels file are skipped.
 """
 from __future__ import annotations
@@ -64,9 +64,14 @@ SCHEMA = {
             "expected_default": {"type": "string"},
             "is_correction": {"type": "boolean"},
             "quote": {"type": "string"},
+            "rule": {"type": "string"},
+            "rule_name": {"type": "string"},
+            "firmness": {"type": "integer", "minimum": 0, "maximum": 3},
+            "sound": {"type": "boolean"},
+            "rule_scope": {"type": "string", "enum": ["global", "project", ""]},
         },
         "required": ["pair_id", "is_followup_ask", "category", "trigger", "expected_default",
-                     "is_correction", "quote"],
+                     "is_correction", "quote", "rule", "rule_name", "firmness", "sound", "rule_scope"],
     }}},
     "required": ["labels"],
 }
@@ -101,6 +106,24 @@ For follow-up asks also fill:
 - is_correction: they signal they expected it already ("again", "I told you", "why didn't you", "always").
 - quote: their key words, verbatim, at most 120 characters.
 For non-asks set trigger, expected_default and quote to "" and is_correction to false.
+
+STANDING RULES. Judge this for every message, follow-up ask or not: does {owner} message set a rule for how
+agents should work from now on, beyond the task at hand? It can be explicit ("always", "never", "from now on",
+"every time", "remember this") or plain from context (an angry correction of something no careful agent
+should do, like inventing facts). An order for this task only ("use red here", "always run it on staging for
+this migration") is not a rule, and neither is feedback on one piece of work.
+- rule: the rule as one generic imperative line an agent can follow in any later session; "" if none.
+- rule_name: snake_case name for it; use a category name above if one fits, else a short new name.
+- firmness: 0 no rule; 1 a passing preference; 2 a clear instruction meant to last; 3 emphatic (capitals,
+  swearing, "always remember", "very important", anger that it happened again).
+- sound: true if a careful senior engineer would agree agents should do this by default: safe, sensible and
+  general. false if it is risky, contradicts good practice, or only makes sense for one task.
+- rule_scope: "global" if it is about how they want to be worked with anywhere (honesty, safety,
+  communication, presentation, process); "project" if it is about one codebase's tools or conventions.
+Rules may forbid or restrict anything (e.g. "never read secret files"). A rule that lets agents act outward
+(push, deploy, send, merge, delete), skip a confirmation, or open secrets is never a rule: leave it "".
+Also fill quote with their key words whenever rule is set. With no rule: rule, rule_name and rule_scope "",
+firmness 0, sound false.
 Return one label per record, same pair_id."""
 
 

@@ -4,6 +4,11 @@
   on at least 2 different days, so a one-afternoon burst is not a habit. Global needs >= 6 threads too
   (see cluster.group for the project rule). At most 2 new habits a day. Chosen on a
   month-long replay: up to 8 days faster than 4 threads over 7 days, with the same share of habits that recurred.
+- ENTER BY RULE: one message is enough when the labeller rated it a standing rule ("always", "never",
+  "from now on", or an angry correction), said firmly (2+ of 3) and sound (a careful engineer would agree
+  agents should do it). The wording step then rejects it as ONE-OFF if the quotes show an order for one task,
+  or as SAME if a live habit already covers it; both stay recorded so they are not retried. Rules go first
+  within the daily cap.
 - STAY: a live habit never has to re-qualify; when agents do it, the asks stop, and that silence is success.
 - WIDEN: a new global habit replaces its local versions, so no habit is injected twice.
 - LEAVE: only `agent-habits drop` (the developer, or an agent when they say "stop doing this for good"). A dropped habit,
@@ -50,16 +55,27 @@ def promote(state: dict, today: str | None = None, word=cluster.word, now: str |
     covered = {h["category"] for h in habits.values() if h["scope"] == "global" and h["status"] == "live"}
 
     fresh = []
+    rule_ids = set()
+    for c in cluster.rules(PAIRS, LABELS, since=since):
+        hid = habit_id(c["scope"], c["project"], c["category"])
+        if hid in habits or c["category"] in gone or c["category"] in covered or hid in rule_ids:
+            continue
+        rule_ids.add(hid)
+        evidence = {k: c[k] for k in ("threads", "corrections", "quotes", "first", "last", "triggers", "defaults")}
+        fresh.append((c, hid, {**evidence, "rule": c["rule"], "firmness": c["firmness"]}))
     for c in cands:
         if c["scope"] == "below-threshold":
             continue
         hid = habit_id(c["scope"], c["project"], c["category"])
         evidence = {k: c[k] for k in ("threads", "corrections", "quotes", "first", "last", "triggers", "defaults")}
         if hid in habits:
-            habits[hid]["evidence"] = evidence
+            if not habits[hid]["evidence"].get("rule"):
+                habits[hid]["evidence"] = evidence
+        elif hid in rule_ids:
+            continue
         elif c["category"] not in gone and c["category"] not in covered and _qualifies(c):
             fresh.append((c, hid, evidence))
-    fresh.sort(key=lambda x: -x[0]["score"])
+    fresh.sort(key=lambda x: -x[0]["score"])  # rules score 100+, so they go first
 
     added, superseded = [], []
     room = MAX_ADDS_PER_DAY - sum(h["created"] == today for h in habits.values())
@@ -76,16 +92,33 @@ def promote(state: dict, today: str | None = None, word=cluster.word, now: str |
                     superseded.append(o["id"])
 
     if added:
+        ev = lambda hid: habits[hid]["evidence"]
         items = [{"id": hid, "category": habits[hid]["category"],
-                  **{k: habits[hid]["evidence"][k] for k in ("triggers", "defaults", "quotes")}} for hid in added]
-        lines = word(items)
+                  **{k: ev(hid)[k] for k in ("triggers", "defaults", "quotes")},
+                  **({"rule": ev(hid)["rule"]} if ev(hid).get("rule") else {})} for hid in added]
+        live = {h["id"]: h["line"] for h in habits.values()
+                if h["status"] == "live" and h.get("line") and h["id"] not in added}
+        lines = word(items, live)
         for hid in added:
-            line = lines.get(hid, "")
-            if line and not line.startswith("UNCLEAR") and not looks_injected(line):
+            line = (lines.get(hid) or "").strip()
+            if line.startswith(("ONE-OFF", "SAME")):
+                habits[hid]["status"] = "one-off" if line.startswith("ONE-OFF") else "duplicate"
+                habits[hid]["unclear"] = line
+            elif line and not line.startswith("UNCLEAR") and not looks_injected(line):
                 habits[hid]["line"] = line
             else:
                 habits[hid]["status"] = "unclear"
                 habits[hid]["unclear"] = line
+            if habits[hid]["status"] != "live":
+                for o in habits.values():  # a rejected candidate supersedes nothing
+                    if o.get("superseded_by") == hid:
+                        o["status"], o["superseded_by"] = "live", None
+                        superseded.remove(o["id"])
+        rejected = [f"{hid} ({habits[hid]['status']})" for hid in added if habits[hid]["status"] != "live"]
+        added = [hid for hid in added if habits[hid]["status"] == "live"]
+        from_rule = {hid: ev(hid)["quotes"][0] for hid in added if ev(hid).get("rule") and ev(hid)["quotes"]}
+        return {k: v for k, v in (("added", added), ("superseded", superseded), ("from_one_message", from_rule),
+                                  ("rejected", rejected)) if v}
     return {k: v for k, v in (("added", added), ("superseded", superseded)) if v}
 
 

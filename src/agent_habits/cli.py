@@ -77,7 +77,9 @@ def _notify(text: str) -> None:
 
 
 def _summary(changes: dict) -> str:
-    parts = [f"learned {', '.join(changes['added'])}"] if changes.get("added") else []
+    once = changes.get("from_one_message", {})
+    names = [f'{h} (from one message: "{once[h][:80]}")' if h in once else h for h in changes.get("added", [])]
+    parts = [f"learned {', '.join(names)}"] if names else []
     if changes.get("superseded"):
         parts.append(f"it replaces the project-only {', '.join(changes['superseded'])}")
     return "; ".join(parts) + ". `agent-habits list` to see, `agent-habits drop <id>` to undo." if parts else ""

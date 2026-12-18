@@ -27,7 +27,7 @@ src_labels = {json.loads(l)["pair_id"]: json.loads(l) for l in open(sys.argv[5])
 home = Path(os.environ["HABITS_HOME"]); (home / "data").mkdir(parents=True, exist_ok=True)
 import agent_habits.promote as promote
 from agent_habits.store import load_state, save_state
-fake = lambda items: {i["id"]: f"line v{len(i.get('old_line', '') or '') % 7} {i['id']}" for i in items}
+fake = lambda items, live=None: {i["id"]: f"line v{len(i.get('old_line', '') or '') % 7} {i['id']}" for i in items}
 stats = {"nights": 0, "adds": 0, "twins": 0, "timeline": []}
 day = start
 while day <= end:
