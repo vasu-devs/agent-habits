@@ -148,6 +148,10 @@ def word(items: list[dict], live: dict[str, str] | None = None) -> dict[str, str
         return {}
     out = model.ask("Write the line for each habit:\n" + json.dumps({"habits": items, "live": live or {}}, ensure_ascii=False),
                     WORD_SYSTEM.format(name=config.name(), owner=config.possessive()), WORD_SCHEMA)
-    if not out:
-        raise RuntimeError("wording call failed")  # promote records nothing on a failed night; it retries next run
-    return {x["id"]: x["line"] for x in out["lines"]}
+    rows = out.get("lines")
+    if (not isinstance(rows, list) or len(rows) != len(items)
+            or any(not isinstance(x, dict) or not isinstance(x.get("id"), str)
+                   or not isinstance(x.get("line"), str) or not x["line"].strip() for x in rows)
+            or {x["id"] for x in rows} != {x["id"] for x in items}):
+        raise model.ModelError("Incomplete habit wording. Labels saved. Rerun the same command to resume.")
+    return {x["id"]: x["line"] for x in rows}

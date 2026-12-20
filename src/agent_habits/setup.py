@@ -96,8 +96,10 @@ def run(a) -> None:
         done = {l["pair_id"] for l in read_jsonl(LABELS)}
         todo = sum(p["pair_id"] not in done for p in pairs)
         calls = math.ceil(todo / label.BATCH)
-        minutes = max(1, round(math.ceil(calls / 3) * CALL_SECONDS[model.cli()] / 60))
+        rounds = 1 + math.ceil((calls - 1) / 3) if calls else 0  # first batch runs alone
+        minutes = max(1, round(rounds * CALL_SECONDS[model.cli()] / 60))
         say(f"Found {len(pairs)} of your messages in {len({p['thread'] for p in pairs})} threads.")
+        labeled = 0
         if todo:
             say(f"Next, {model.cli()} reads them through your own login: short excerpts (your message and the end of\n"
                 f"the agent's reply before it), {calls} calls, about {minutes} min. Anything that looked like a key or\n"
@@ -105,11 +107,13 @@ def run(a) -> None:
             if not (a.yes or a.json) and _ask("Go ahead? [Y/n] ", "y").lower().startswith("n"):
                 say("Stopped. Nothing was sent.")
                 return
-            label.label_file(PAIRS, LABELS)
+            labeled = label.label_file(PAIRS, LABELS)
+            if labeled != todo:
+                sys.exit(f"Setup stopped. Saved {labeled} of {todo} pending labels. Run setup again to resume.")
         state = load_state()
         changes = promote.promote(state, cap=SETUP_CAP)
         added = changes.get("added", [])
-        state["last_nightly"] = {"at": started, "new_pairs": new_pairs, "labeled": todo, "changes": changes,
+        state["last_nightly"] = {"at": started, "new_pairs": new_pairs, "labeled": labeled, "changes": changes,
                                  "setup": True}
         save_state(state)
 

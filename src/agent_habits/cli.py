@@ -29,7 +29,7 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import cluster, config, deliver, inject, install, setup
+from . import cluster, config, deliver, inject, install, model, setup
 from .deliver import BEGIN, END  # noqa: F401  (older imports)
 from .store import (HOME, LABELS, NOTICE, PAIRS, PROJECTS, load_state, read_json, read_jsonl, run_lock, save_state,
                     write_json)
@@ -219,7 +219,10 @@ def main(argv=None) -> None:
     sub.add_parser("inject").set_defaults(fn=lambda a: inject.hook())
     sub.add_parser("stop").set_defaults(fn=lambda a: inject.stop_hook())
     a = ap.parse_args(argv)
-    a.fn(a)
+    try:
+        a.fn(a)
+    except model.ModelError as exc:
+        sys.exit(f"{a.cmd} stopped. {exc}")
 
 
 if __name__ == "__main__":

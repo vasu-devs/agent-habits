@@ -110,7 +110,19 @@ learned this way is mentioned once, in the next session, and `agent-habits drop 
 the interval, set `auto_learn_hours` in `config.json`; 0 turns it off. Without Claude Code, run
 `agent-habits nightly` now and then (from cron, say); it reads only what is new.
 
-Options:
+### If setup stops
+
+The first batch runs alone. A failed model call or an incomplete response stops the run with an
+error before setup installs hooks or updates agent instructions. Check the selected CLI's login
+and usage allowance, then run `uvx agent-habits setup` again. Completed batches stay on disk.
+Only messages without labels need labelling. Setup never switches providers in response to an error.
+
+Version 0.3.0 could report success after every batch failed. If the log showed only
+`0 labels`, the scan didn't establish whether you have habits. The count in that version's
+`state.json` could include failed messages. If you need to pause background retries before
+running setup again, set `auto_learn_hours` to `0` in the existing config file.
+
+### Options
 - `agent-habits install --timer` adds an hourly systemd user timer (Linux), if you would rather learn on a
   clock than at session start.
 - `agent-habits uninstall` removes the hooks, the blocks in other agents' files and the timer files. Your data stays in
@@ -136,8 +148,8 @@ or `branch:<name>`, as a line in `~/.claude/agent-habits/off-paths.txt`.
 
 ## Privacy
 
-- **Chat excerpts go to Claude.** Labelling sends short excerpts to Anthropic through your own `claude`
-  CLI and account. Each excerpt is your message (up to 700 characters) and the end of the agent's reply
+- **Chat excerpts go to the selected provider.** Labelling uses your `claude` or `codex` login.
+  Each excerpt includes your message (up to 700 characters) and the end of the agent's reply
   before it. Before anything is stored or sent:
   - a pair is dropped if either side looks like it holds a key, token or password;
   - emails and long hex strings are masked.

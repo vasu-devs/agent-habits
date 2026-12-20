@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 from . import config, model
@@ -141,14 +141,16 @@ def _record(p: dict) -> dict:
 
 def _call(batch: list[dict]) -> list[dict]:
     payload = "\n".join(json.dumps(_record(p), ensure_ascii=False) for p in batch)
-    for attempt in range(2):
-        out = model.ask("Label these records, one JSON object per line:\n" + payload, system_prompt(), SCHEMA)
-        try:
-            ids = {p["pair_id"] for p in batch}
-            return [l for l in out["labels"] if l["pair_id"] in ids]
-        except (KeyError, TypeError):
-            print(f"label: batch failed (attempt {attempt + 1})", file=sys.stderr)
-    return []
+    out = model.ask("Label these records, one JSON object per line:\n" + payload, system_prompt(), SCHEMA)
+    rows = out.get("labels")
+    fields = SCHEMA["properties"]["labels"]["items"]["properties"]
+    types = {"boolean": bool, "integer": int, "string": str}
+    if (not isinstance(rows, list) or len(rows) != len(batch)
+            or any(not isinstance(row, dict) or any(type(row.get(k)) is not types[v["type"]]
+                                                    for k, v in fields.items()) for row in rows)
+            or {row["pair_id"] for row in rows} != {p["pair_id"] for p in batch}):
+        raise model.ModelError(f"{model.cli()} returned incomplete or invalid labels. Expected one per message.")
+    return rows
 
 
 def label_file(pairs_path: Path, labels_path: Path, workers: int = 3, limit: int | None = None) -> int:
@@ -165,13 +167,33 @@ def label_file(pairs_path: Path, labels_path: Path, workers: int = 3, limit: int
     batches = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
     n = 0
     labels_path.parent.mkdir(parents=True, exist_ok=True)
+    if not batches:
+        return 0
     with ThreadPoolExecutor(workers) as pool, labels_path.open("a") as fh:
-        for i, labels in enumerate(pool.map(_call, batches), 1):
-            for l in labels:
-                fh.write(json.dumps(l, ensure_ascii=False) + "\n")
-            fh.flush()
-            n += len(labels)
-            print(f"label: batch {i}/{len(batches)} -> {len(labels)} labels", file=sys.stderr)
-    if labels_path.exists():
         labels_path.chmod(0o600)
+        # Try one real batch first. Never queue the rest of a month's calls on a broken login.
+        pending = {pool.submit(_call, batches[0]): 1}
+        sent = 1
+        failure = None
+        while pending:
+            finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in finished:
+                i = pending.pop(future)
+                try:
+                    labels = future.result()
+                except model.ModelError as exc:
+                    failure = failure or f"Batch {i}/{len(batches)} failed. {exc}"
+                    continue
+                for row in labels:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                fh.flush()
+                n += len(labels)
+                print(f"label: batch {i}/{len(batches)} -> {len(labels)} labels", file=sys.stderr)
+            # Drain in-flight successes even after a failure, so the next run can skip them.
+            while not failure and sent < len(batches) and len(pending) < workers:
+                pending[pool.submit(_call, batches[sent])] = sent + 1
+                sent += 1
+        if failure:
+            raise model.ModelError(f"{failure} Saved {n} of {len(todo)} pending labels. "
+                                   "Rerun the same command to resume.")
     return n

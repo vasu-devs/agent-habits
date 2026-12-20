@@ -22,6 +22,38 @@ QUIET_ENV = {"AGENT_HABITS_LABELLING": "1"}  # our hooks stay silent inside thes
 CLIS = ("claude", "codex")
 
 
+class ModelError(RuntimeError):
+    """A printable diagnostic. Never include a command, prompt or raw model output."""
+
+
+def _failure(which: str, r: subprocess.CompletedProcess) -> ModelError:
+    text = (r.stdout + "\n" + r.stderr).lower()
+    if any(s in text for s in ("weekly limit", "usage limit", "rate limit", "rate_limit", "quota",
+                               "too many requests", "session limit", "out of extra usage")):
+        reason = "usage or rate limit reached. Check your allowance before retrying."
+    elif any(s in text for s in ("not logged in", "login required", "unauthorized", "authentication",
+                                 "invalid api key", "please log in", "please run /login")):
+        reason = "authentication failed. Check your login before retrying."
+    elif r.returncode:
+        reason = f"exited with status {r.returncode}. Check the CLI and your login."
+    else:
+        reason = "returned no usable structured result. Check the CLI and your login."
+    return ModelError(f"{which}: {reason}")
+
+
+def _run(cmd: list[str], timeout: int, **kwargs) -> subprocess.CompletedProcess:
+    try:
+        result = subprocess.run(cmd, cwd=WORKDIR, capture_output=True, text=True, errors="replace",
+                                timeout=timeout, env={**os.environ, **QUIET_ENV}, **kwargs)
+    except subprocess.TimeoutExpired:
+        raise ModelError(f"{cmd[0]} timed out after {timeout}s.") from None
+    except OSError as exc:
+        raise ModelError(f"Could not start {cmd[0]} (OS error {exc.errno}).") from None
+    if result.returncode:
+        raise _failure(cmd[0], result)
+    return result
+
+
 def cli() -> str | None:
     """The model CLI to use, or None if none is installed."""
     want = config.load().get("model_cli", "auto")
@@ -50,22 +82,22 @@ def _strict(schema: dict) -> dict:
     return s
 
 
-def ask(prompt: str, system: str, schema: dict, timeout: int = 600) -> dict | None:
-    """One structured call. Returns the parsed object, or None if the call failed."""
+def ask(prompt: str, system: str, schema: dict, timeout: int = 600) -> dict:
+    """One structured call. Fail explicitly without echoing private records."""
     WORKDIR.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, **QUIET_ENV}
     which = cli()
     if which == "claude":
-        r = subprocess.run(
+        r = _run(
             ["claude", "-p", prompt, "--model", config.load()["model"], "--output-format", "json",
              "--json-schema", json.dumps(schema), "--system-prompt", system, "--setting-sources", "",
              "--strict-mcp-config", "--tools", "", "--no-session-persistence"],
-            cwd=WORKDIR, capture_output=True, text=True, timeout=timeout, env=env)
+            timeout)
         try:
-            return json.loads(r.stdout)["structured_output"]
-        except (ValueError, KeyError, TypeError):
-            return None
-    if which == "codex":
+            response = json.loads(r.stdout)
+            result = None if response.get("is_error") else response.get("structured_output")
+        except (ValueError, AttributeError):
+            result = None
+    elif which == "codex":
         with tempfile.TemporaryDirectory(dir=WORKDIR) as tmp:
             schema_file, out_file = Path(tmp) / "schema.json", Path(tmp) / "out.json"
             schema_file.write_text(json.dumps(_strict(schema)))
@@ -73,10 +105,13 @@ def ask(prompt: str, system: str, schema: dict, timeout: int = 600) -> dict | No
                    "--sandbox", "read-only", "--output-schema", str(schema_file), "-o", str(out_file)]
             if config.load().get("codex_model"):
                 cmd += ["-m", config.load()["codex_model"]]
-            subprocess.run(cmd + ["-"], input=f"{system}\n\n---\n\n{prompt}", cwd=WORKDIR, capture_output=True,
-                           text=True, timeout=timeout, env=env)
+            r = _run(cmd + ["-"], timeout, input=f"{system}\n\n---\n\n{prompt}")
             try:
-                return json.loads(out_file.read_text())
+                result = json.loads(out_file.read_text())
             except (OSError, ValueError):
-                return None
-    return None
+                result = None
+    else:
+        raise ModelError("No configured model CLI found. Check model_cli and PATH.")
+    if not isinstance(result, dict):
+        raise _failure(which, r)
+    return result
