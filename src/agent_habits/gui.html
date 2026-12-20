@@ -7,212 +7,411 @@
 <style>
 :root {
  color-scheme:light;
- --paper:#f7f6f1; --panel:#fffefa; --ink:#292821; --muted:#67665e;
- --rule:#dfddd3; --wash:#efeee7; --accent:#b34323; --on:#fffaf5; --danger:#a32b27;
- --clay:#d16b47; --jade:#378a7c; --iris:#8e77ae; --ochre:#ae7b2a; --rose:#bd5777;
- --serif:Georgia,"Liberation Serif",serif;
- --mono:"Adwaita Mono","SFMono-Regular",Consolas,monospace;
+ --paper:#f8f8fc; --panel:#fff; --ink:#211f33; --muted:#686779; --rule:#e3e2ec;
+ --wash:#f1f0f7; --accent:#6846cf; --tint:#f4f0ff; --on:white; --danger:#b23847;
+ --clay:#ed9874; --jade:#9180d8; --iris:#7195bf; --ochre:#b58e35; --rose:#bd5777;
 }
 :root[data-theme=dark] {
  color-scheme:dark;
- --paper:#1b1c1a; --panel:#232522; --ink:#f4f0e7; --muted:#b4b4a9;
- --rule:#3c3e38; --wash:#2d2f2b; --accent:#ff9874; --on:#34190e; --danger:#ffaca4;
- --clay:#ed916e; --jade:#71bdab; --iris:#b49bda; --ochre:#dba95d; --rose:#e989a5;
+ --paper:#15141f; --panel:#201f2e; --ink:#f5f3ff; --muted:#b7b4cd; --rule:#353446;
+ --wash:#2d2b40; --accent:#bba6ff; --tint:#342b52; --on:#211939; --danger:#ffafbf;
+ --clay:#ffad84; --jade:#b39af9; --iris:#99bbff; --ochre:#dbaa58; --rose:#e989a5;
 }
 * { box-sizing:border-box }
 [hidden],html[data-theme=light] #sun,html[data-theme=dark] #moon { display:none!important }
-body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Adwaita Sans",system-ui,sans-serif }
-header,main,footer { width:min(858px,92%); margin:auto }
-header,footer,.split,.line,.flex,.logo,button,.group,#notice,.check,.label { display:flex; align-items:center; gap:12px }
-header,footer,.split,.line { justify-content:space-between }
-header { height:86px; border-bottom:1px solid var(--rule) }
-.logo { font:600 23px var(--serif); letter-spacing:-.8px; gap:9px }
-.logo svg { width:34px; height:34px; color:var(--accent); stroke-width:2.3 }
-svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none }
-button,input,textarea { font:inherit; color:inherit; border:1px solid var(--rule); border-radius:8px; background:var(--panel) }
-button { justify-content:center; padding:9px 15px; font-weight:550; cursor:pointer; gap:8px; font-size:14px; transition:background .14s,color .14s }
-button:hover { background:var(--wash) }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.45 "Adwaita Sans","Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums }
+header,main,footer { margin:auto; width:min(1040px,92%) }
+.flex,header,footer,.line,.logo,button,.split,.group,.agent { display:flex; align-items:center; gap:10px }
+header,footer,.line,.split { justify-content:space-between }
+header { height:88px }
+.logo { font-size:21px; font-weight:780; letter-spacing:-.8px }
+canvas { image-rendering:pixelated }
+#mark { width:36px; height:24px }
+svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none }
+button,input,textarea,select { font:inherit; color:inherit; border:1px solid var(--rule); border-radius:10px; background:var(--panel) }
+button,select { cursor:pointer; padding:9px 14px; font-weight:580; font-size:14px; justify-content:center; transition:background .14s }
+button:hover,select:hover { background:var(--wash) }
 button:disabled { opacity:.55; cursor:default }
-:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
-.icon,.decision { border:none; background:none; padding:8px }
-#theme { border-radius:50%; width:38px; height:38px; border:1px solid var(--rule) }
-#manage { gap:8px }
-#manage span { color:var(--muted); font:12px var(--mono); background:var(--wash); border-radius:5px; padding:3px 6px }
-main { margin:48px auto 40px }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+.icon,.decision { background:none; border:none; padding:9px }
+#live { background:var(--wash); color:var(--muted); border-radius:6px; font-size:12px; padding:2px 6px }
+#theme { border:1px solid var(--rule); background:var(--panel); border-radius:50%; padding:10px }
+#theme:hover { background:var(--wash) }
 h1,h2,p { margin:0 }
-h1,h2 { font:normal 42px/1.14 var(--serif); letter-spacing:-1.5px; text-wrap:balance }
-.note,#work { margin-top:8px; color:var(--muted) }
-.intro { align-items:end; margin-bottom:26px }
-.group { flex-wrap:wrap; gap:6px }
-#days { gap:0; border:1px solid var(--rule); border-radius:9px; padding:3px; background:var(--wash) }
-#days button { padding:6px 12px; font-size:13px; background:none; border:1px solid transparent; color:var(--muted); border-radius:6px }
-#days button:hover { color:var(--ink) }
-#days button[aria-pressed=true] { background:var(--panel); color:var(--ink); border-color:var(--rule); box-shadow:0 1px 2px #2218000a }
-.history,article { border:1px solid var(--rule); background:var(--panel); border-radius:15px; overflow:hidden; box-shadow:0 2px 4px #34260404 }
-.track { display:grid; grid-template-columns:155px 1fr 92px; column-gap:25px; width:100%; align-items:center; text-align:left; padding:0 24px }
-.axis { color:var(--muted); font-size:13px; height:45px }
-.axis span:last-child,.total { text-align:right }
-#dates,.total { font-family:var(--mono); font-weight:400 }
-#dates { font-size:12px }
-#sources .track { height:74px; border-radius:0; border:none; border-top:1px solid var(--rule); font-size:15px }
-#sources .track:focus-visible { outline-offset:-3px }
-.tick { display:grid; place-items:center; width:18px; height:18px; border:1px solid var(--muted); border-radius:5px; flex:none }
-[aria-pressed=true] .tick { background:var(--ink); border-color:var(--ink) }
-[aria-pressed=true] .tick::after { content:""; width:8px; height:4px; border:solid var(--panel); border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg) }
-.track[aria-pressed=false] { color:var(--muted) }
-.wave { display:flex; align-items:center; height:48px }
-.wave i { flex:1; height:100%; display:grid; place-items:center }
-.wave i::before { content:""; width:min(58%,10px); height:var(--volume); background:var(--tone); border-radius:12px }
-.wave .empty::before { height:4px; width:4px; background:var(--rule) }
-.wave i:hover { background:var(--wash); border-radius:5px }
-#sources>p { padding:20px 24px; border-top:1px solid var(--rule) }
-.selection { padding:11px 24px; border-top:1px solid var(--rule); font-size:14px }
-.check { gap:10px; padding:8px 0; background:none; border:none }
-.check:hover,.decision:hover,#refresh:hover { color:var(--accent); background:none }
-#subtitle { color:var(--muted) }
-#count { font-variant-numeric:tabular-nums }
-.run { margin-top:32px; gap:28px; align-items:flex-start }
-.run h2 { font:inherit; font-size:16px; font-weight:600; letter-spacing:normal }
-#models { margin-top:12px; flex-wrap:nowrap; gap:10px }
-#models button { min-width:106px; background:none; padding:10px 16px }
-#models button::before { content:""; width:14px; height:14px; border:1px solid var(--muted); border-radius:50% }
-#models button[aria-pressed=true]::before { border:5px solid var(--accent); width:6px; height:6px }
-#models button:hover,#models button[aria-pressed=true],#review [aria-pressed=true] { border-color:var(--accent); background:var(--panel); color:var(--accent) }
-.summary,small { display:block; color:var(--muted); font-size:14px; overflow-wrap:anywhere }
-.summary { margin-top:14px; max-width:560px }
-.primary { gap:18px; background:var(--accent); border:none; color:var(--on); padding:13px 19px; font-size:15px; border-radius:9px; white-space:nowrap }
+.intro { overflow:hidden; border-radius:22px; position:relative; height:224px; background:var(--wash); isolation:isolate }
+#landscape,.intro::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.intro::after { content:""; background:linear-gradient(180deg,#efe7ff3b,transparent 75%) }
+[data-theme=dark] .intro::after { background:linear-gradient(155deg,#1715358c 10%,transparent 55%) }
+.copy { padding:33px 4.5%; color:#281f43 }
+[data-theme=dark] .copy { color:#fffcff }
+h1 { font-size:clamp(36px,4.2vw,52px); font-weight:770; line-height:1.12; letter-spacing:-.045em }
+.copy p { font-size:17px; font-weight:500; max-width:min(365px,48%); margin-top:10px; text-wrap:pretty }
+h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
+#choose,#review { display:grid; grid-template-columns:minmax(0,1fr) 365px; align-items:start; gap:44px; margin:32px 0 }
+.toolbar { margin-bottom:12px }
+.range { display:flex; align-items:center; position:relative }
+.range select { appearance:none; padding:8px 31px 8px 38px; font-size:14px; font-weight:530 }
+.range svg { width:17px; position:absolute; pointer-events:none; left:12px }
+.range svg:last-child { left:auto; right:9px }
+.track { display:grid; grid-template-columns:1fr 35% 40px; gap:6%; padding:23px 4px; width:100%; border:none; border-bottom:1px solid var(--rule); border-radius:0; text-align:left; background:none }
+.track:hover { background:var(--wash) }
+.label { display:flex; align-items:center; gap:14px; font-size:16px; letter-spacing:-.25px; font-weight:660 }
+.agent { justify-content:center; background:var(--panel); border:1px solid var(--rule); width:46px; height:46px; border-radius:14px; flex:none }
+.agent svg { width:25px; height:25px }
+.label small { letter-spacing:0; margin-top:2px }
+.track[aria-pressed=false] .label { color:var(--muted) }
+.wave { display:flex; align-items:end; height:33px }
+.wave i { flex:1; display:flex; height:100%; align-items:end }
+.wave i::before { content:""; margin:auto auto 0; width:65%; max-width:9px; border-radius:2px; background:var(--tone); height:var(--volume) }
+.wave .empty::before { background:var(--rule); height:3px }
+.wave i:hover { background:var(--rule) }
+.switch { position:relative; display:block; flex:none; width:39px; height:23px; border-radius:16px; background:var(--muted) }
+.switch::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:white; box-shadow:0 1px 3px #22193838; transition:transform .16s }
+[aria-pressed=true] .switch { background:var(--accent) }
+[aria-pressed=true] .switch::after { transform:translateX(16px) }
+.selection { padding:21px 4px 0; font-size:14px; color:var(--muted) }
+.selection strong { color:var(--ink) }
+.run,.savePanel,article { padding:24px 26px; background:var(--panel); border:1px solid var(--rule); border-radius:18px; box-shadow:0 3px 9px #34245805 }
+.run h2 { font-size:18px }
+#models { margin-top:14px }
+#models button { flex:1; padding:11px 4px; gap:8px; font-size:15px }
+#models .agent { background:none; border:none; width:auto; height:auto; color:var(--ink) }
+#models svg { width:20px; height:20px }
+.group button[aria-pressed=true],#review [aria-pressed=true] { background:var(--tint); border-color:var(--accent); color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent) }
+#filter { margin:6px 0 0; padding:17px 0; width:100%; border:0; border-radius:0; background:none; text-align:left; font-size:15px }
+#filter:hover { color:var(--accent) }
+#filter small { margin-top:2px; font-size:13px }
+#estimate { padding:17px 0; font-size:14px; border-top:1px solid var(--rule) }
+#estimate .flex { gap:7px; color:var(--muted) }
+#estimate svg,footer svg { width:16px; height:16px }
+.primary { gap:9px; padding:13px; font-size:16px; background:var(--accent); color:var(--on); border:none; width:100%; border-radius:11px; font-weight:650 }
 .primary:hover { background:var(--accent); filter:brightness(1.08) }
-.action { display:grid; justify-items:center; gap:11px; padding-top:35px }
-#estimate { color:var(--muted); font-size:13px; gap:6px; font-variant-numeric:tabular-nums }
-#estimate svg,footer svg { width:15px; height:15px }
-footer { border-top:1px solid var(--rule); padding:16px 0 28px; color:var(--muted); font-size:13px }
-#notice { gap:7px }
-#refresh { font-size:13px; padding-right:0 }
-#scan,#analyse,#saved { padding:50px 0 }
-#scan h2,#saved h2,#analyse h2 { font-size:34px }
+.summary,small,.note,#work { display:block; color:var(--muted); font-size:14px; font-weight:420; overflow-wrap:anywhere }
+.summary { margin-top:14px; font-size:13px; text-wrap:pretty }
+footer { padding:0 0 32px; color:var(--muted); font-size:13px }
+#notice { display:flex; gap:7px; align-items:center }
+#alert { color:var(--danger); background:var(--panel); padding:16px; border-radius:12px; border:1px solid currentColor; margin-bottom:26px; overflow-wrap:anywhere }
+#scan,#analyse,#saved { margin:32px 0 }
+.note,#work { margin-top:8px }
 #progress { height:7px; background:var(--rule); border-radius:4px; margin:24px 0; overflow:hidden }
 #progress div { background:var(--accent); height:100%; transition:width .25s }
 #saved button,#scan button,.back,#save { margin-top:20px }
-#cards { margin:28px 0 }
-article { padding:14px 22px 20px; margin-bottom:16px }
+#cards { margin:20px 0 }
+article { padding:14px 20px 20px; margin-bottom:14px }
 article b { overflow-wrap:anywhere }
 .decision { font-size:13px; color:var(--muted) }
-input,textarea { padding:10px 12px; min-width:0; background:var(--paper) }
-textarea { width:100%; display:block; resize:vertical; margin:8px 0 }
+.decision:hover { color:var(--danger) }
+input,textarea { padding:10px 12px; min-width:0; background:var(--paper); width:100% }
+textarea { display:block; resize:vertical; margin:8px 0 }
 .dropped textarea { text-decoration:line-through }
 .line { border-bottom:1px solid var(--rule); padding:16px 0; flex-wrap:wrap }
-#alert { color:var(--danger); margin-top:22px; overflow-wrap:anywhere }
-@media(max-width:820px) {
- .intro { flex-direction:column; align-items:start; gap:18px }
- .track { grid-template-columns:132px 1fr 72px; column-gap:16px }
- main { margin:32px auto }
+.savePanel { position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow:auto }
+.savePanel .group { flex-wrap:wrap }
+.back { margin:10px auto 0 }
+#search { background:var(--panel); margin-top:16px }
+#jump { display:none; color:var(--accent) }
+#preferences { scroll-margin-top:20px }
+#sources>p { color:var(--muted); margin:34px 0 }
+#alert { scroll-margin-top:20px }
+@media(max-width:970px) {
+ #choose,#review { gap:26px; grid-template-columns:minmax(0,1fr) 328px }
+ .track { grid-template-columns:1fr 30% 40px; gap:4% }
+ .copy { padding-top:29px }
+ .copy p { font-size:16px; max-width:49% }
+ .run,.savePanel { padding:21px }
 }
-@media(max-width:600px) {
- header,main,footer { width:calc(100% - 36px) }
- header { height:68px }
- .logo { font-size:19px; gap:6px }
- .logo svg { width:28px; height:28px }
- .flex { gap:4px }
- #manage { font-size:13px; padding:6px; gap:5px }
- #theme { width:34px; height:34px }
- main { margin:26px auto 24px }
- h1,h2 { font-size:34px }
- .note { font-size:14px; margin-top:5px }
- .intro { margin-bottom:14px; gap:16px }
- #days { width:100% }
- #days button { flex:1; padding:7px 0 }
- .track { padding:0 13px; grid-template-columns:1fr auto; gap:0 10px }
- .axis { height:35px; font-size:12px }
- #dates { grid-row:1; grid-column:1/3; font-size:11px }
- .axis>span { display:none }
- #sources .track { height:75px; padding-block:9px; font-size:14px }
- .wave { grid-column:1/3; grid-row:2; height:29px }
- .label { gap:8px }
- .selection { padding:8px 13px; font-size:12px; gap:6px; flex-wrap:wrap }
- .check { font-size:13px; gap:8px }
- .run { flex-direction:column; gap:17px; margin-top:21px }
- .run>div,#models button,.primary { width:100% }
- #models button { min-width:0 }
- #models { margin-top:8px }
- .summary { margin-top:10px; font-size:13px }
- .action { padding:0; gap:8px }
- footer { flex-wrap:wrap; gap:4px; padding:12px 0 }
- #notice,#refresh { font-size:12px }
- #refresh { padding-left:0 }
- article { padding:12px }
- #name { width:100% }
+@media(max-width:815px) {
+ #choose,#review { grid-template-columns:100%; gap:24px; margin:24px 0 }
+ .savePanel { position:static; max-height:none }
+ #jump { display:flex }
+ header { height:72px }
+ .copy { padding:28px 4% }
+ .copy p { font-size:15px; max-width:47%; margin-top:9px }
+ .track { padding:15px 3px }
+ .selection { padding-top:14px }
+ .toolbar { margin-bottom:4px }
+}
+@media(max-width:706px) {
+ .intro { height:252px; border-radius:17px }
+ .intro::after { background:linear-gradient(#e6dcff99,transparent 56%) }
+ [data-theme=dark] .intro::after { background:linear-gradient(#181636bf,transparent 60%) }
+ .copy { padding:21px 22px }
+ .copy p { max-width:360px; font-size:14px }
+ h1 { font-size:32px }
+}
+@media(max-width:520px) {
+ .logo { gap:7px; font-size:18px }
+ #mark { width:27px; height:18px }
+ #manage { font-size:13px; padding:6px; gap:6px }
+ #manage svg { display:none }
+ #theme { padding:8px }
+ header .flex,.toolbar .flex { gap:3px }
+ .intro { height:226px }
+ .copy { padding:17px 19px }
+ .copy p { margin-top:6px }
+ h2 { font-size:18px }
+ .range select { padding:8px 26px 8px 11px; font-size:13px }
+ .range svg:first-child { display:none }
+ .label { gap:10px; font-size:15px }
+ .agent { width:39px; height:39px; border-radius:11px }
+ .agent svg { width:22px; height:22px }
+ .wave { height:25px }
+ .track { grid-template-columns:1fr 27% 39px; gap:4%; padding:12px 0 }
+ .summary,small { font-size:13px }
+ .run,.savePanel { padding:18px }
+ .selection { font-size:13px }
+ .line { font-size:14px }
 }
 @media(max-width:360px) {
- .logo { font-size:17px }
- #live { display:none }
- .selection { align-items:start; flex-direction:column }
+ #live,.wave { display:none }
+ .track { grid-template-columns:1fr 40px }
+ .logo { font-size:16px }
+ .intro { height:246px }
+ .copy { padding:15px }
+ h1 { font-size:29px }
+ .toolbar h2 { font-size:16px }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }
 </style>
 </head>
 <body>
 <header>
-<div class="logo">
-<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 25A14 14 0 1 1 31.7 15M10 29a13 13 0 0 0 21-7M12 26A10 10 0 1 1 28 18M8 18a10 10 0 0 0 17.4 6.7M14 14a6 6 0 1 1-1.4 6.7M18 18h.1"/></svg>
-Agent Habits</div>
-<div class="flex">
-<button class="icon" id="manage" hidden>My habits <span id="live"></span></button>
-<button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
-<svg viewBox="0 0 24 24" id="moon"><path d="M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg>
-<svg viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
-</button></div>
+ <div class="logo"><canvas id="mark" width="18" height="12" aria-hidden="true"></canvas>Agent Habits</div>
+ <div class="flex">
+  <button class="icon" id="manage" hidden><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>My habits <span id="live"></span></button>
+  <button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
+   <svg viewBox="0 0 24 24" id="moon"><path d="M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg>
+   <svg viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+  </button>
+ </div>
 </header>
 <main>
-<section id="scan"><h2 id="scanHeading">Finding your chats</h2><p class="note">Reading local records. Nothing is being sent to a model.</p></section>
+<div class="intro">
+ <canvas aria-hidden="true" id="landscape"></canvas>
+ <div class="copy"><h1 id="heading">Find your habits</h1><p id="hint">Turn repeated requests into instructions your agents remember.</p></div>
+</div>
+<section id="scan"><h2 id="scanHeading">Finding your chats</h2><p class="note">Reading local history. Nothing is being sent to a model.</p></section>
 <section id="choose" hidden>
- <div class="split intro">
-  <div><h1>Find your habits</h1><p class="note">Turn repeated requests into instructions for your agents.</p></div>
-  <div class="group" id="days" role="group" aria-label="History range"></div>
- </div>
  <div class="history">
-  <div class="track axis"><span>Chat source</span><div class="split" id="dates"></div><span>Messages</span></div>
+  <div class="split toolbar">
+   <h2>Chat history</h2>
+   <div class="flex">
+    <button id="refresh" class="icon" aria-label="Refresh history" title="Refresh history"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button>
+    <label class="range">
+     <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/></svg>
+     <select id="days" aria-label="History range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select>
+     <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
+   </div>
+  </div>
   <div id="sources" role="group" aria-label="Include chat sources"></div>
-  <div class="split selection">
-   <button class="check" id="filter" aria-pressed="false"><span class="tick"></span>Shortlist only</button>
-   <p aria-live="polite"><strong id="count"></strong> <span id="subtitle"></span></p>
+  <div class="selection flex" aria-live="polite">
+   <svg viewBox="0 0 24 24"><path d="M4 16V4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>
+   <p><strong id="count"></strong> <span id="subtitle"></span></p>
   </div>
  </div>
- <div class="split run">
-  <div>
-   <h2 id="providerLabel">Analyse with</h2>
-   <div id="models" class="group" role="group" aria-labelledby="providerLabel"></div>
-   <p id="cost" class="summary"></p>
-  </div>
-  <div class="action">
-   <button id="start" class="primary"><span id="cta">Find habits</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-   <div id="estimate" class="flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="duration"></span></div>
-  </div>
+ <div class="run">
+  <h2 id="providerLabel">Analyze with</h2>
+  <div id="models" class="group" role="group" aria-labelledby="providerLabel"></div>
+  <button class="split" id="filter" aria-pressed="false" aria-describedby="shortHint">
+   <span>Quick scan<small id="shortHint">Only check likely follow-ups in English.</small></span>
+   <span class="switch"></span>
+  </button>
+  <div id="estimate" class="split"><span class="flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Estimated time</span><strong id="duration"></strong></div>
+  <button id="start" class="primary" aria-describedby="cost"><svg viewBox="0 0 24 24"><path d="M10 4c1.2 6 2.5 7.3 8 8.5-5.5 1.1-6.8 2.4-8 8.5-1.3-6.1-2.5-7.4-8-8.5C7.5 11.3 8.7 10 10 4ZM19 2v6m-3-3h6"/></svg><span id="cta">Find habits</span></button>
+  <p id="cost" aria-live="polite" class="summary"></p>
  </div>
 </section>
 <section id="analyse" hidden><h2 id="status">Looking for patterns</h2><p id="work"></p>
 <div id="progress"><div></div></div><button id="pause">Pause after active batches</button></section>
 <section id="review" hidden>
-<h2>Review your habits</h2><p class="note" id="reviewNote"></p>
-<div id="cards"></div>
+<div><div class="split"><h2 id="reviewTitle">Review habits</h2><button id="jump">Save options</button></div><p class="note" id="reviewNote"></p>
+<input type="search" id="search" placeholder="Search habits or projects" aria-label="Search habits or projects">
+<div id="cards"></div><p id="noMatch" hidden>No matching habits. Try another word.</p></div>
+<div class="savePanel"><h2 id="preferences" tabindex="-1">Save options</h2>
 <label class="line">Call me<input id="name" maxlength="60" placeholder="Your name"></label>
 <div class="line">Write to instruction files<div class="group" id="targets"></div></div>
 <div class="line" id="hooksRow">Add Claude Code hooks<button id="hooks" aria-pressed="false">Off</button></div>
 <div class="line" id="autoRow">Learn automatically on Claude Code startup<button id="auto" aria-pressed="false">Off</button></div>
 <p class="summary" id="delivery"></p>
-<button class="primary" id="save">Save habits</button><button class="icon back">Back without saving</button>
+<button class="primary" id="save">Save habits</button><button class="icon back">Back without saving</button></div>
 </section>
 <section id="saved" hidden><h2 id="savedText"></h2><p class="note">Open a new session in your chosen agents to use them.</p><button class="back">Return to history</button></section>
 <p id="alert" role="alert" hidden></p>
 </main>
 <footer><div id="notice"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Local app · No data sent until you start</div>
-<button id="refresh" class="icon"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>Refresh history</button></footer>
+</footer>
 <script>
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US')
 const key=location.hash.slice(1)||sessionStorage.getItem('key')||''
 sessionStorage.setItem('key',key)
 history.replaceState(null,'',location.pathname)
 let state,provider='',busy=false,timer,prior='',targets=[],edits={},mode='light'
-function theme(t){mode=t;document.documentElement.dataset.theme=t}
+// A small pixel landscape. Draw at native pixel scale so the fox and the
+// horizon keep their proportions on narrow screens and different zoom levels.
+const foxFace=[
+ '  ##          ##  ',
+ ' #oo#        #oo# ',
+ ' #oyy########yyo# ',
+ ' #oyooooooooooyo# ',
+ ' #oooooooooooooo# ',
+ ' #oooooooooooooo# ',
+ '#oooo#oooooo#oooo#',
+ '#wwoo#oooooo#ooww#',
+ ' #wwwoowwwwoowww# ',
+ '  ##www####www##  ',
+ '    ###wwww###    ',
+ '       ####       '
+]
+const foxColors={'#':'#30223b',o:'#f57430',y:'#ffbd5c',w:'#fffaed',r:'#bd442d',s:'#eab4a3',b:'#a195bf',p:'#66587b',l:'#d5cff0'}
+function sprite(ctx,rows,x,y,colors=foxColors){
+ rows.forEach((line,j)=>[...line].forEach((c,i)=>{
+  if(colors[c]){ctx.fillStyle=colors[c];ctx.fillRect(x+i,y+j,1,1)}
+ }))
+}
+sprite($('mark').getContext('2d'),foxFace,0,0)
+const fox=[
+ '         ##           ##                  ',
+ '        #oo#         #oo#                 ',
+ '        #oyy#       #yyo#                 ',
+ '        #oyww#######wwyo#                 ',
+ '        #oywooyyyyyoooyo#                 ',
+ '        #oyoooooooooooyo#                 ',
+ '        #yoooooooooooooo#                 ',
+ '       #yooooooooooooooo#                 ',
+ '       #oooo#oooooo#ooooo#                ',
+ '      #ooooo#oooooo#ooooo#                ',
+ '      #wwwoo#oooooo#oooww#                ',
+ '       #wwwoowwwwwwoowww#                 ',
+ '        ##www###wwwwwww#                  ',
+ '          ##wwwwwwwww##              ##   ',
+ '           #rrwwwwwrro#             #ww#  ',
+ ' ###########owwwwwwrooo#           #www#  ',
+ ' #lllllllb#oywwwwwwoooo#         ##wwww#  ',
+ ' #lllllllb#oywwwwwwooooo#      ##oowwww#  ',
+ '  #lllllllb#wwwwwwoooooo#   ###oyyoowww#  ',
+ '  #lllwwllb#wwwwwoooooooo###oyyyooorow#   ',
+ '  #lllwwllb#wwwwoooooooooooyyoooooorrr#   ',
+ '   #lllllllb#wwwooorrroooorooooooorrr#    ',
+ '   #bbbbbbbb#swwoorooorooorroooorrrr#     ',
+ '   #pppppppp#####roooorrrrorrrrrrr##      ',
+ '    #bbbbbbbbbbb#wwrrrrrrrrr######        ',
+ '     #######################              '
+]
+function drawScene(){
+ const el=$('landscape'),dark=mode==='dark',w=Math.round(el.clientWidth/2.5)
+ if(!w)return
+ const h=Math.round(el.clientHeight/2.5)
+ el.width=w;el.height=h
+ const ctx=el.getContext('2d')
+ let seed=173
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ function box(x,y,a,b,color){
+  ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))
+ }
+ function disk(x,y,r,color){
+  for(let j=-r;j<=r;j++){
+   const half=Math.round(Math.sqrt(r*r-j*j))
+   box(x-half,y+j,half*2+1,1,color)
+  }
+ }
+ const horizon=h-20,small=el.clientWidth<650
+ const perch=Math.round(w*(small ? .74 : .81)),sun=Math.round(w*(small ? .38 : .617))
+ const sky=ctx.createLinearGradient(0,0,0,horizon)
+ const tones=dark?['#242246','#403579','#77559f','#d484a6']:['#cfc5f8','#f4d6e8','#ffdcbb','#ffeab9']
+ tones.forEach((color,i)=>sky.addColorStop([0,.42,.76,1][i],color))
+ box(0,0,w,h,sky)
+ if(dark)for(let i=0;i<w/4;i++){
+  const x=rand()*w,y=rand()*horizon
+  if(small ? y<42 : x<w*.47&&y<56)continue
+  box(x,y,1,1,'#fdfaff99')
+  if(i%12===0){
+   box(x-1,y,3,1,'#fffbda');box(x,y-2,1,5,'#fffbda')
+  }
+ }
+ const sy=horizon-(small?20:26)
+ disk(sun,sy,18,'#fffbc925');disk(sun,sy,14,'#fffbc944')
+ disk(sun,sy,11,dark?'#fff6d9':'#fffbd7')
+ if(dark)disk(sun+5,sy-4,10,'#54428d')
+ // Small, stepped clouds and sunlit edges.
+ function cloud(x,y,len){
+  const shadow=dark?'#9677bb77':'#fff2ddaa',light=dark?'#ffb8cd66':'#fff9e7dd'
+  for(let i=0;i<6;i++){
+   const n=Math.round(len*(.2+rand()*.45)),a=Math.round(rand()*len*.75)
+   const depth=Math.round(2+rand()*6)
+   box(x+a,y-depth,n,depth,shadow)
+   box(x+a+2,y-depth-1,n-4,1,light)
+  }
+  box(x-5,y,len+10,1,light);box(x+6,y+3,len*.5,1,shadow)
+ }
+ cloud(w*.457,horizon-(small?20:30),34)
+ cloud(w*.72,horizon-(small?23:43),32)
+ cloud(w*.87,horizon-(small?19:29),51)
+ if(small)cloud(w*.07,horizon-5,47)
+ for(let i=0;i<46;i++)box(w*rand(),horizon-9*rand(),4+rand()*28,1,dark?'#ffa8ac44':'#fffbe680')
+ const peaks=dark?['#805e9d','#554883','#363465','#222447']:['#ce9fc8','#a58fc4','#796ea5','#494e81']
+ // Ridge profiles are measured from the waterline, leaving sky for the copy.
+ function ridge(points,paint,roughness){
+  const levels=[]
+  let segment=0,noise=0
+  for(let x=0;x<w;x++){
+   while(points[segment+1][0]*w<x)segment++
+   const [u,a]=points[segment],[v,b]=points[segment+1]
+   noise=.81*noise+(rand()-.5)*roughness
+   const y=Math.round(horizon-a-(b-a)*(x/w-u)/(v-u)+noise)
+   levels.push(y)
+   box(x,y,1,h-y,paint)
+  }
+  return levels
+ }
+ const back=ridge([[0,3],[.22,0],[.38,3],[.5,12],[.57,5],[.68,19],[.7,16],[.75,26],[.84,13],[.94,29],[1,25]],peaks[0],1.6)
+ for(let x=0;x<w;x++){
+  const y=back[x],deep=horizon-y
+  if(deep>12)box(x,y,1,Math.max(0,(deep-12)*.65+rand()*3),dark?'#ad7eaf':'#ffe2d7')
+  if(deep>8&&rand()>.5)box(x,y+4+rand()*4,1,rand()*6,dark?'#9170a8':'#e3b4cc')
+ }
+ ridge([[0,5],[.17,-2],[.32,1],[.45,7],[.49,5],[.53,8],[.62,0],[.75,13],[.8,9],[.93,18],[1,22]],peaks[1],1.3)
+ const lake=ctx.createLinearGradient(0,horizon,0,h)
+ lake.addColorStop(0,dark?'#c28bb9':'#ffddc4');lake.addColorStop(1,dark?'#5a518d':'#8a88c5')
+ box(0,horizon,w,h,lake)
+ for(let i=0;i<110;i++){
+  const x=w*rand(),y=horizon+(h-horizon)*rand()
+  box(x,y,rand()*16,1,Math.abs(x-sun)<16?'#fff7ce':'#f7d2e97a')
+ }
+ function pine(x,y,size,color){
+  box(x,y-size,1,size,color)
+  for(let i=2;i<size;i++){
+   const r=Math.floor(i*.21*(.55+rand()*.6))+(i%5===0?1:0)
+   box(x-r,y-size+i,2*r+1,1,color)
+  }
+ }
+ const bank=ridge([[0,3],[.12,0],[.24,-2],[.44,1],[.55,-4],[.62,-24],[.69,-4],[.79,4],[.91,7],[1,17]],peaks[2],.7)
+ for(let x=0;x<w;x+=2)if(bank[x]<h-8)pine(x,bank[x]+1,Math.floor(2+rand()*4),peaks[2])
+ for(let i=0;i<32;i++){
+  const x=i%2?w-rand()*w*.135:rand()*w*.22
+  const size=8+rand()*Math.max(4,x>w*.5?(x/w-.845)*215:(.22-x/w)*55)
+  pine(x,h-3,Math.floor(size),peaks[3])
+ }
+ const ground=dark?['#27203f','#403261','#805397','#f8a0ac']:['#363457','#555677','#8f8391','#ffe99c']
+ for(let x=0;x<w;x++){
+  const dx=x-perch
+  const y=dx>-37?h-10+Math.max(0,Math.floor((-dx-19)*.22))+Math.round(Math.sin(x*.14)):h-3+Math.round(3*Math.sin(x*.09))
+  box(x,y,1,h-y,ground[0])
+  box(x,y,1,1+rand()*3,ground[1])
+  if(rand()<.8)box(x,y-rand()*2,1,2,ground[2])
+  if(rand()<.07){
+   box(x,y-4,1,4,ground[1]);box(x-1,y-5,3,2,rand()<.5?ground[3]:'#ff9283')
+  }
+ }
+ for(const x of [w-13,w-27,w-4,3,11])pine(x,h-6,Math.round(x>w/2?35+rand()*27:16+rand()*8),ground[0])
+ sprite(ctx,fox,perch-19,h-35)
+ for(const [i,j] of [[0,0],[9,-5],[15,1]]){
+  const x=sun+16+i,y=sy-(small?6:12)+j
+  box(x,y,1,1,peaks[3]);box(x-2,y-1,2,1,peaks[3]);box(x+1,y-1,2,1,peaks[3])
+ }
+}
+new ResizeObserver(drawScene).observe($('landscape'))
+function theme(t){mode=t;document.documentElement.dataset.theme=t;drawScene()}
 theme(localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))
 $('theme').onclick=()=>{theme(mode==='dark'?'light':'dark');localStorage.setItem('theme',mode);request('/theme',{theme:mode})}
 function node(tag,text){const el=document.createElement(tag);if(text!=null)el.textContent=text;return el}
@@ -220,7 +419,12 @@ function toggle(el,on){el.setAttribute('aria-pressed',String(on))}
 function button(text,pressed,click){
  const b=node('button',text);toggle(b,pressed);b.onclick=click;return b
 }
-function error(msg){$('alert').textContent=msg||'';$('alert').hidden=!msg}
+function error(msg){
+ const alert=$('alert')
+ alert.textContent=msg||''
+ alert.hidden=!msg
+ if(msg)alert.scrollIntoView({block:'nearest'})
+}
 async function request(path='/state',body){
  if(busy)return
  busy=true;clearTimeout(timer)
@@ -233,12 +437,26 @@ async function request(path='/state',body){
  finally{busy=false}
 }
 function select(opts){request('/select',{names:state.names,short:state.short,days:state.days,...opts})}
+// The same source symbol appears in the history list and the provider picker.
+function agentIcon(k){
+ const item=node('span')
+ item.className='agent '+k
+ item.setAttribute('aria-hidden','true')
+ const paths={
+  'claude-code':'<path d="M12 1v22M1 12h22M6.5 2.5l11 19m-15-15 19 11m-19 0 19-11m-15 15 11-19" stroke="#de7044" stroke-width="2.4"/>',
+  codex:'<path d="M9 4a5 5 0 0 1 9 2 5 5 0 0 1 3 8 5 5 0 0 1-6 6 5 5 0 0 1-9-2 5 5 0 0 1-3-8 5 5 0 0 1 6-6Z"/><path d="M9 4v10l6 3.5M18 6l-9 5M21 14l-9-5M15 20V10M6 18l9-5M3 10l6 3.5"/>',
+  opencode:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 2h18v20H3zM7 6v12h10V6z"/><path stroke="none" fill="currentColor" opacity=".39" d="M7 10h6v8H7z"/>',
+  gemini:'<path stroke="none" fill="#7989ed" d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0"/>',
+  openclaw:'<path stroke="#ee6456" d="M7 16C3 1 21 1 17 16M5 12l-3-2 2-5m15 7 3-2-2-5M9 13v5l-3 2m9-7v5l3 2M12 13v8"/>'
+ }
+ item.innerHTML='<svg viewBox="0 0 24 24">'+(paths[k]||'<path d="M3 5h18M12 5v14"/>')+'</svg>'
+ return item
+}
 function historyTracks(){
  const s=state
  const date=n=>new Date((s.start-n*86400)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
  $('count').textContent=fmt(s.messages)
  $('subtitle').textContent=(s.messages===1?'message':'messages')+' in '+fmt(s.threads)+(s.threads===1?' chat':' chats')
- $('dates').replaceChildren(...[s.days,Math.floor(s.days/2),0].map(n=>node('span',date(n))))
  // Use the same time bins and scale for every source.
  const step=Math.ceil(s.days/40)
  const series={}
@@ -253,7 +471,7 @@ function historyTracks(){
   const track=button(null,active,()=>select({names:flip(s.names,k)}))
   track.className='track'
   const label=node('span',s.titles[k]||k),wave=node('span'),tick=node('span')
-  tick.className='tick';label.className='label';label.prepend(tick)
+  tick.className='switch';label.className='label'
   wave.className='wave';wave.setAttribute('aria-hidden','true')
   wave.style.setProperty('--tone','var(--'+(colors[k]||'jade')+')')
   const bins=series[k]||Array(Math.ceil(s.days/step)).fill(0)
@@ -267,14 +485,16 @@ function historyTracks(){
    }
    wave.append(mark)
   })
-  const total=fmt(bins.reduce((a,b)=>a+b,0))
-  const count=node('span',active?total:'Excluded')
-  track.setAttribute('aria-label',label.textContent+(active?', '+total+' messages':', excluded'))
+  const n=bins.reduce((a,b)=>a+b,0)
+  const count=node('small',active?(n?fmt(n)+(n===1?' message':' messages'):s.counts[k]?'No matches':'No activity'):'Excluded')
+  const info=node('span',label.textContent)
   count.className='total'
-  track.append(label,wave,count)
+  info.append(count);label.replaceChildren(agentIcon(k),info)
+  track.setAttribute('aria-label',(s.titles[k]||k)+', '+count.textContent)
+  track.append(label,wave,tick)
   return track
  }))
- if(!s.sources.length)$('sources').append(node('p','No supported chats detected'))
+ if(!s.sources.length)$('sources').append(node('p','No chats found. Start a conversation in a supported agent, then refresh your history.'))
 }
 function switches(id,keys,active,click){
  $(id).replaceChildren(...keys.map(k=>button(state.titles[k]||k,active.includes(k),()=>click(k))))
@@ -287,23 +507,32 @@ function choose(){
  const index=group?Array.from(group.children).indexOf(focused):-1
  if(!s.providers.includes(provider))provider=s.providers.includes(s.provider)?s.provider:s.providers[0]
  historyTracks()
- $('days').replaceChildren(...[7,30,90,365].map(n=>button(n===365?'1 year':n+' days',s.days===n,()=>select({days:n}))))
+ $('days').value=String(s.days)
  toggle($('filter'),s.short)
- $('models').replaceChildren(...s.providers.map(k=>button(k==='codex'?'Codex':'Claude',k===provider,()=>{provider=k;choose()})))
- if(['days','sources','models'].includes(group?.id))group.children[index]?.focus({preventScroll:true})
+ $('models').replaceChildren(...s.providers.map(k=>{
+  const model=button(k==='codex'?'Codex':'Claude',k===provider,()=>{provider=k;choose()})
+  model.prepend(agentIcon(k==='codex'?k:'claude-code'))
+  return model
+ }))
+ if(['sources','models'].includes(group?.id))group.children[index]?.focus({preventScroll:true})
  const who=provider==='codex'?'Codex':'Claude'
  $('start').disabled=!provider||!s.messages
- $('cta').textContent=provider?'Find habits with '+who:'Connect a model'
+ $('providerLabel').textContent=provider?'Analyze with':'Connect an agent'
+ $('cta').textContent=provider?'Find habits':'No provider found'
  const rounds=s.batches?1+Math.ceil((s.batches-1)/3):0
  $('estimate').hidden=!provider||!rounds
- $('duration').textContent=s.batches+(s.batches===1?' batch':' batches')+' · ~'+Math.max(1,Math.round(rounds*(provider==='codex'?85:32)/60))+' min'
- $('cost').textContent=(s.short?'Shortlist uses English phrases and may miss some requests. ':'')+
-  (!provider?'Install Codex or Claude Code and sign in to analyse chats.':!s.messages?'Select a source with messages or widen the date range.':
-   (s.pending?who+' will receive '+fmt(s.pending)+' excerpts with prior replies and activity through your login. ':'')+
-   'Writing habits may send saved evidence to '+who+' in one extra call.')
+ $('duration').textContent='~'+Math.max(1,Math.round(rounds*(provider==='codex'?85:32)/60))+' min'
+ $('shortHint').textContent=s.short?'English phrases only. Some requests may be missed.':'Only check likely follow-ups in English.'
+ $('cost').textContent=!provider?'Install Codex or Claude Code and sign in to analyze chats.':!s.messages?'Select a source with messages or widen the date range.':
+  (s.pending?who+' gets '+fmt(s.pending)+(s.pending===1?' excerpt':' excerpts')+' with previous replies and activity in '+fmt(s.batches)+(s.batches===1?' batch. ':' batches. '):who+' has no new excerpts to review. ')+
+   'It may also use saved evidence in one extra call.'
 }
 function review(){
  const s=state;targets=s.targets.filter(k=>s.enabled.includes(k));edits={}
+ $('reviewTitle').textContent=s.suggestions.length===1?'1 habit':fmt(s.suggestions.length)+' habits'
+ $('search').value=''
+ $('search').hidden=!s.suggestions.length
+ $('noMatch').hidden=true
  $('name').value=s.agentName
  $('reviewNote').textContent=s.suggestions.length?'Edit any line or dismiss it for good. Changes take effect when you save.':'No habits qualified. You can still save your preferences.'
  $('cards').replaceChildren(...s.suggestions.map(h=>{
@@ -318,7 +547,7 @@ function review(){
  function targetList(){
   switches('targets',s.targets,targets,k=>{targets=flip(targets,k);targetList()})
   if(!s.targets.length)$('targets').textContent='No instruction folders detected'
-  $('delivery').textContent=(targets.length?'Updates '+targets.map(k=>s.files[k]).join(', ')+'. ':'Saves locally. ')+(s.enabled.some(k=>!targets.includes(k))?'Unselected files will lose the generated block. ':'')+'Existing Claude hooks stay installed.'
+  $('delivery').textContent=(targets.length?'Updates '+targets.map(k=>s.files[k]).join(', ')+'. ':'Saves locally. ')+(s.enabled.some(k=>!targets.includes(k))?'Unselected files will lose the generated block. ':'')+(s.installed?'Existing Claude hooks stay installed.':'')
  }
  targetList()
  $('hooksRow').hidden=!s.claude||s.installed
@@ -337,12 +566,20 @@ function render(){
  $('manage').hidden=!s.live||s.phase!=='choose'
  $('live').textContent=fmt(s.live)
  $('refresh').hidden=s.phase!=='choose'
- $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'Local app · You choose what to send':'Local app · Private session'
- error(s.error)
+ $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'No excerpts sent until you start analysis.':'Private session on this device'
+ const intro={
+  review:[s.manage?'My habits':'Review habits','Decide what your agents should remember.'],
+  saved:['Habits saved','Your instructions are saved on this device.'],
+  analyse:['Finding habits','You can pause and pick up where you left off.']
+ }
+ const [title,hint]=intro[s.phase]||['Find your habits','Turn repeated requests into instructions your agents remember.']
+ $('heading').textContent=title
+ $('hint').textContent=hint
+ if(prior!==s.phase)window.scrollTo(0,0)
  if(s.phase==='scan')$('scanHeading').textContent=s.reading?'Reading '+s.reading+' chats':'Finding your chats'
  if(s.phase==='choose')choose()
  if(s.phase==='analyse'){
-  $('work').textContent=fmt(s.progress)+' of '+fmt(s.pending)+' new labels saved'
+  $('work').textContent=fmt(s.progress)+' of '+fmt(s.pending)+' messages checked'
   $('status').textContent=s.progress===s.pending?'Writing habits':'Looking for patterns'
   $('progress').firstElementChild.style.width=(s.pending?100*s.progress/s.pending:100)+'%'
   $('pause').disabled=s.paused||s.progress===s.pending
@@ -350,8 +587,24 @@ function render(){
  }
  if(s.phase==='review'&&prior!=='review')review()
  if(s.phase==='saved')$('savedText').textContent=s.saved
+ error(s.phase==='choose'?s.error:'')
  prior=s.phase
  if(['scan','analyse'].includes(s.phase))timer=setTimeout(()=>request(),950)
+}
+$('jump').onclick=()=>{
+ $('preferences').scrollIntoView()
+ $('preferences').focus({preventScroll:true})
+}
+$('days').onchange=()=>select({days:Number($('days').value)})
+$('search').oninput=()=>{
+ const term=$('search').value.trim().toLowerCase()
+ let found=false
+ for(const article of $('cards').children){
+  const text=article.querySelector('b').textContent+' '+article.querySelector('textarea').value
+  article.hidden=!text.toLowerCase().includes(term)
+  if(!article.hidden)found=true
+ }
+ $('noMatch').hidden=found
 }
 $('filter').onclick=()=>select({short:!state.short})
 $('refresh').onclick=()=>select({refresh:true})

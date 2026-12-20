@@ -22,13 +22,15 @@ print the URL without opening the browser. Ctrl+C stops the app after current wo
 1. The app reads supported local history into a private cache. Pick a window of 7, 30, 90 or 365 days.
    Each chat source has its own timeline. Taller marks mean more messages in that interval.
    Select a row to include or exclude it. The message and chat totals update with your selection.
-   **Shortlist only** filters for common English phrases locally. It can miss unexpected habits.
+   **Quick scan** filters for common English phrases locally. It can miss unexpected habits.
 2. Pick Codex or Claude independently of those sources. Check the pending count and estimated
    time before starting. Labels from completed batches are reused. You can pause after active
    batches, change logins and resume. The app never switches automatically on failure.
 3. Review the instructions and their evidence. Edit or dismiss any line. Select the destinations,
    then save. Deselecting a previously enabled file removes the generated block on save.
-   My habits reopens the saved list without a model call. Automatic catch-up is opt-in in the GUI.
+   **My habits** reopens the saved list without a model call. Search by instruction or project.
+   Filtering the list keeps edits to hidden habits. On phones, **Save options** jumps to the
+   destination controls. Automatic catch-up is opt-in in the GUI.
 4. The theme follows your system initially. Use the sun or moon to change it.
 
 ### Local history formats
