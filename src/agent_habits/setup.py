@@ -191,7 +191,9 @@ def run(a) -> None:
     files = deliver.sync(state)
     claude_code = Path(a.settings).parent.is_dir() or bool(shutil.which("claude"))
     plugin = plugin_installed()
-    if a.no_hooks or plugin:
+    if plugin:
+        say("\nThe Claude Code plugin brings its own hooks. Claude Code settings were left unchanged.")
+    elif a.no_hooks:
         say("\nClaude Code settings were left unchanged.")
     elif claude_code:
         install.install(Path(a.settings), quiet=True)
