@@ -5,6 +5,7 @@ Resumable: pairs already in the labels file are skipped.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -150,7 +151,8 @@ def _call(batch: list[dict]) -> list[dict]:
            "--system-prompt", system_prompt(), "--setting-sources", "", "--strict-mcp-config", "--tools", "",
            "--no-session-persistence"]
     for attempt in range(2):
-        r = subprocess.run(cmd, cwd=WORKDIR, capture_output=True, text=True, timeout=600)
+        r = subprocess.run(cmd, cwd=WORKDIR, capture_output=True, text=True, timeout=600,
+                           env={**os.environ, "AGENT_HABITS_LABELLING": "1"})  # plugin hooks still load under -p
         try:
             out = json.loads(r.stdout)
             labels = out["structured_output"]["labels"]

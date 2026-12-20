@@ -1,0 +1,14 @@
+{
+  "name": "agent-habits",
+  "description": "agent-habits: your coding agents learn the follow-ups you keep typing.",
+  "owner": {
+    "name": "Vasudev Siddh"
+  },
+  "plugins": [
+    {
+      "name": "agent-habits",
+      "source": "./",
+      "description": "Learns the follow-ups you keep typing to coding agents and hands them to every new session."
+    }
+  ]
+}

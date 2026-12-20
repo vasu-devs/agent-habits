@@ -6,6 +6,7 @@ it adds runs `<this agent-habits> inject|stop`, which is how uninstall finds the
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 import sys
 import time
@@ -18,9 +19,14 @@ UNIT_DIR = Path.home() / ".config/systemd/user"
 
 
 def _exe() -> str:
+    """The command the hooks run. Prefer the installed script (uv tool, pipx, a venv); run from a source
+    checkout, name the source folder, since nothing else would find the package."""
     beside = Path(sys.executable).parent / "agent-habits"  # a venv install, not activated
     found = shutil.which("agent-habits") or (str(beside) if beside.exists() else None)
-    return found or f"{sys.executable} -m agent_habits.cli"
+    if found and "/plugins/" not in found:  # the plugin's bin/ is on PATH only inside its own sessions
+        return found
+    src = Path(__file__).resolve().parent.parent
+    return f"env PYTHONPATH={shlex.quote(str(src))} {shlex.quote(sys.executable)} -m agent_habits.cli"
 
 
 def _unit_path() -> str:
@@ -47,7 +53,7 @@ def _backup(settings: Path) -> None:
         shutil.copy2(settings, dest)
 
 
-def install(settings: Path, codex: bool = False, timer: bool = False) -> None:
+def install(settings: Path, codex: bool = False, timer: bool = False, quiet: bool = False) -> None:
     data = read_json(settings, {}) if settings.exists() else {}
     if settings.exists() and not isinstance(data, dict):
         sys.exit(f"{settings} is not valid JSON; fix it first")
@@ -62,6 +68,8 @@ def install(settings: Path, codex: bool = False, timer: bool = False) -> None:
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps(data, indent=2) + "\n")
     print(f"hooks added to {settings} (backup next to it)")
+    if quiet:  # setup has already written the settings and run the first scan
+        return
 
     cfg = read_json(CONFIG, {})
     if codex:
@@ -84,9 +92,7 @@ def install(settings: Path, codex: bool = False, timer: bool = False) -> None:
             "[Timer]\nOnCalendar=hourly\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n")
         print("timer written; start it with: systemctl --user daemon-reload && "
               "systemctl --user enable --now agent-habits.timer")
-    else:
-        print("run `agent-habits nightly` on a schedule (cron, launchd or --timer for systemd)")
-    print("first run: `agent-habits nightly --days 30` reads your last month of chats")
+    print("first run: `agent-habits setup` reads your last month of chats and lets you review each habit")
 
 
 def uninstall(settings: Path) -> None:

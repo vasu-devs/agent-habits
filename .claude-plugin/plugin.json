@@ -1,0 +1,10 @@
+{
+  "name": "agent-habits",
+  "version": "0.2.0",
+  "description": "Learns the follow-ups you keep typing to coding agents and hands them to every new session.",
+  "author": { "name": "Vasudev Siddh" },
+  "homepage": "https://github.com/vasu-devs/agent-habits",
+  "repository": "https://github.com/vasu-devs/agent-habits",
+  "license": "Apache-2.0",
+  "keywords": ["habits", "hooks", "follow-ups"]
+}

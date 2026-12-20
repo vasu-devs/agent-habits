@@ -40,8 +40,11 @@ def _qualifies(c: dict) -> bool:
     return support and spread and (c["scope"] != "global" or th >= MIN_GLOBAL_THREADS)
 
 
-def promote(state: dict, today: str | None = None, word=cluster.word, now: str | None = None) -> dict:
-    """Update state in place. Returns {"added": [...], "superseded": [...]} (only non-empty keys)."""
+def promote(state: dict, today: str | None = None, word=cluster.word, now: str | None = None,
+            cap: int = MAX_ADDS_PER_DAY) -> dict:
+    """Update state in place. Returns {"added": [...], "superseded": [...]} (only non-empty keys).
+
+    `cap` is the most new habits a day. `setup` lifts it: there the developer reviews every habit at once."""
     today = today or date.today().isoformat()
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     since = (datetime.fromisoformat(now[:19]) - timedelta(days=WINDOW_DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
@@ -84,10 +87,10 @@ def promote(state: dict, today: str | None = None, word=cluster.word, now: str |
 
     # One wording call reviews up to RULE_BATCH rule candidates plus the repeat candidates that fit tonight.
     # A rejected rule is recorded (never retried) and takes no slot; an accepted one beyond the cap waits.
-    room = MAX_ADDS_PER_DAY - sum(h["created"] == today and h["status"] == "live" for h in habits.values())
+    room = cap - sum(h["created"] == today and h["status"] == "live" for h in habits.values())
     if room <= 0:
         return {}
-    batch = [x for x in fresh if x[2].get("rule")][:RULE_BATCH] + [x for x in fresh if not x[2].get("rule")][:room]
+    batch = [x for x in fresh if x[2].get("rule")][:max(RULE_BATCH, cap)] + [x for x in fresh if not x[2].get("rule")][:room]
     if not batch:
         return {}
     items = [{"id": hid, "category": c["category"], **{k: ev[k] for k in ("triggers", "defaults", "quotes")},

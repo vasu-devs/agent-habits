@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import collections
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -153,5 +154,6 @@ def word(items: list[dict], live: dict[str, str] | None = None) -> dict[str, str
         ["claude", "-p", "Write the line for each habit:\n" + json.dumps({"habits": items, "live": live or {}}, ensure_ascii=False),
          "--model", config.load()["model"], "--output-format", "json", "--json-schema", json.dumps(WORD_SCHEMA),
          "--system-prompt", WORD_SYSTEM.format(name=config.name(), owner=config.possessive()), "--setting-sources", "", "--strict-mcp-config", "--tools", "",
-         "--no-session-persistence"], cwd=WORKDIR, capture_output=True, text=True, timeout=600)
+         "--no-session-persistence"], cwd=WORKDIR, capture_output=True, text=True, timeout=600,
+        env={**os.environ, "AGENT_HABITS_LABELLING": "1"})
     return {x["id"]: x["line"] for x in json.loads(r.stdout)["structured_output"]["lines"]}

@@ -2,10 +2,12 @@
 developer's asks stop, so silence must never un-promote it."""
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 HOME = Path(os.environ.get("HABITS_HOME", Path.home() / ".claude/agent-habits"))
@@ -67,3 +69,21 @@ def append_jsonl(path: Path, row: dict) -> None:
     with path.open("a") as fh:
         fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     os.chmod(path, 0o600)
+
+
+@contextmanager
+def run_lock():
+    """Yields True for the one process that may read and label chats now (nightly, a catch-up run or setup);
+    False if another holds it. The lock is released when the process exits, even if it crashes."""
+    HOME.mkdir(parents=True, exist_ok=True)
+    fh = open(HOME / "run.lock", "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        fh.close()

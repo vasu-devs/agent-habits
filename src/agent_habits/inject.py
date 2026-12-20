@@ -167,17 +167,58 @@ def _notice() -> str:
             + n["text"])
 
 
+QUIET = "AGENT_HABITS_LABELLING"  # set on the labeller's own `claude -p` runs: no habits, no catch-up there
+NUDGED = HOME / "nudged"  # the "not set up yet" line was shown once
+
+
+def _nudge(cwd: str) -> str:
+    """Before the first scan, tell the developer once how to start (the plugin installs hooks before any scan)."""
+    state = load_state()
+    if state.get("last_nightly") or state["habits"] or NUDGED.exists() or habits_off(cwd):
+        return ""
+    HOME.mkdir(parents=True, exist_ok=True)
+    NUDGED.write_text(date.today().isoformat() + "\n")
+    how = "the /agent-habits:setup command" if os.environ.get("CLAUDE_PLUGIN_ROOT") else "`agent-habits setup` in a terminal"
+    return ("agent-habits is installed but has not read past chats yet. In one line at the end of your first reply, "
+            f"tell the developer they can run {how} to learn their habits (a few minutes; they review each one).")
+
+
+def _catch_up() -> None:
+    """Learn from new chats in the background when the last run is stale. This replaces a timer on every OS:
+    with no sessions there is nothing new to learn. `nightly` holds a lock, so overlapping starts are harmless."""
+    hours = float(config.load()["auto_learn_hours"])
+    last = (load_state().get("last_nightly") or {}).get("at")
+    if not hours or not last:  # switched off, or setup has not run (the first scan is the developer's call)
+        return
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds()
+    if age < hours * 3600:
+        return
+    DATA.mkdir(parents=True, exist_ok=True)
+    pkg_parent = str(Path(__file__).resolve().parent.parent)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [pkg_parent, os.environ.get("PYTHONPATH")]))}
+    with open(DATA / "catch-up.log", "a") as log:
+        subprocess.Popen([sys.executable, "-m", "agent_habits", "nightly"], cwd=str(HOME), env=env,
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
 def hook() -> None:
+    if os.environ.get(QUIET):
+        return
     try:
         event = json.loads(sys.stdin.read() or "{}")
     except ValueError:
         event = {}
     try:
-        text = context_for(event.get("cwd") or os.getcwd())
+        cwd = event.get("cwd") or os.getcwd()
+        text = context_for(cwd)
+        text = (text + _notice()) if text else _nudge(cwd)
         if text:
-            text += _notice()
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}))
     except Exception:  # fail open: a broken habit file must never break a session
+        pass
+    try:
+        _catch_up()
+    except Exception:
         pass
 
 
@@ -339,6 +380,8 @@ def finish_reason(habits: list[dict]) -> str:
 
 def stop_hook() -> None:
     """Claude Code Stop hook. Blocks the stop once (Claude Code sets stop_hook_active on the retry)."""
+    if os.environ.get(QUIET):
+        return
     try:
         event = json.loads(sys.stdin.read() or "{}")
     except ValueError:

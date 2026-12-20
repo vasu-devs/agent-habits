@@ -20,8 +20,8 @@ back once with your finish steps in order (test, show, commit and so on).
    kinds in `config.json`.
 3. **Habits.** A kind of ask becomes a habit when you asked for it in at least 3 threads over at least 2
    days in the last 30. Two threads are enough if you had to correct the agent ("again", "I told you").
-   A habit stays local to one project unless it shows up across projects. At most 2 new habits are added
-   a day. A habit stays until you drop it: if agents do it and you stop asking, that silence means it
+   A habit stays local to one project unless it shows up across projects. After setup, at most 2 new habits
+   are added a day (setup itself shows everything it finds, for you to review). A habit stays until you drop it: if agents do it and you stop asking, that silence means it
    works.
    **Some things only need saying once.** The labeller also rates every message on its own:
    - Is it a standing rule ("always…", "never…", "from now on…", or an angry correction of something no
@@ -57,39 +57,66 @@ Outward actions (push, open a PR, deploy, send a message) are never learned. Tho
 
 ## Install
 
-You need Python 3.10+, git, and the `claude` CLI, logged in. It is used for labelling.
+You need Python 3.10+, git, and the `claude` CLI, logged in. Labelling runs on your own Claude account.
+
+**From a terminal** (Claude Code, and Codex if you want it):
 
 ```sh
-pipx install git+https://github.com/vasu-devs/agent-habits   # or, from a clone: pip install .
-agent-habits install            # adds the two hooks; backs up ~/.claude/settings.json first
-agent-habits nightly --days 30  # reads your last month of sessions, labels them, promotes habits
-agent-habits list
+uv tool install agent-habits && agent-habits setup
 ```
 
-Then set your name in `~/.claude/agent-habits/config.json` (`"name": "Sam"`). Habit lines and hook text
-use it; until then they say "the developer".
+With pipx instead: `pipx install agent-habits && agent-habits setup`.
 
-To keep learning, run `agent-habits nightly` on a schedule. It only reads what is new since the last run.
-`agent-habits install --timer` writes an hourly systemd user timer (Linux). On macOS, use cron or
-launchd.
+**As a Claude Code plugin** (no settings file is touched):
+
+```sh
+claude plugin install agent-habits --marketplace vasu-devs/agent-habits
+```
+
+Then type `/agent-habits:setup` in a session. The plugin runs on the `python3` already on your machine.
+
+### What setup does
+
+1. Asks what agents should call you (it suggests your git name).
+2. Reads your last 30 days of Claude Code chats. It tells you how many messages it found, what goes to
+   Claude and roughly how long that takes, then asks before sending anything. A month of about 2,000
+   messages took 15 minutes in testing.
+3. Shows every habit it found, each with your own words as evidence. You keep it, dump it (it never comes
+   back), or reword it. The 2-a-day limit doesn't apply here, because you review everything at once.
+   ```
+   3/9  [g.verify_live] Run it end to end with real data before calling it done.
+      asked in 9 threads: "did you actually run it?" · "test it for real"
+      keep / dump / edit / all [k]
+   ```
+4. Switches the hooks on. From the next session, agents start with your habits.
+
+After that there is nothing to schedule. When you open a session and the last run is more than 3 hours old,
+the session hook starts a catch-up run in the background, which reads only the chats that are new. A habit
+learned this way is mentioned once, in the next session, and `agent-habits drop <id>` undoes it. To change
+the interval, set `auto_learn_hours` in `config.json`; 0 turns it off.
 
 Options:
-- `agent-habits install --codex` also writes the habits into `~/.codex/AGENTS.md`.
+- `agent-habits install --codex` writes the habits into `~/.codex/AGENTS.md` too. Setup offers this when it
+  finds `~/.codex`.
+- `agent-habits install --timer` adds an hourly systemd user timer (Linux), if you would rather learn on a
+  clock than at session start.
 - `agent-habits uninstall` removes the hooks, the Codex block and the timer files. Your data stays in
-  `~/.claude/agent-habits` until you delete it.
+  `~/.claude/agent-habits` until you delete it. For the plugin, use `claude plugin uninstall agent-habits`.
 
 ## Commands
 
 | command | what it does |
 |---|---|
+| `setup` | the first run: read the last month, review each habit, switch the hooks on |
 | `list` | every habit and its status |
 | `why <id>` | the evidence: how many threads, and quotes |
 | `drop <id>` | remove a habit for good (it never comes back) |
+| `reword <id> "<line>"` | change what agents are told for one habit |
 | `report` | repeat asks per 100 messages, by week, in `report.md` |
 | `replay [--days 30]` | rerun the promotion rules day by day on your history, with no model calls; use it to check a rule change |
 | `inject`, `stop` | the hooks themselves (Claude Code calls these) |
 
-To reword a habit, change its `line` in `state.json`.
+To reword a habit, run `agent-habits reword <id> "<new line>"`.
 
 To switch habits off in one folder or on one branch (for a before/after comparison), add the folder,
 or `branch:<name>`, as a line in `~/.claude/agent-habits/off-paths.txt`.
@@ -116,6 +143,7 @@ All settings live in `~/.claude/agent-habits/config.json` (or `$HABITS_HOME/conf
 |---|---|---|
 | `name` | `"the developer"` | how habit lines and hooks refer to you |
 | `source` | `"claude-code"` | `"t3"` reads a [T3 Code](https://github.com/pingdotgg/t3code) database instead |
+| `auto_learn_hours` | `3` | start a background catch-up run at session start when the last run is older; `0` is off |
 | `model` | `"sonnet"` | model alias for `claude -p` |
 | `categories` | `{}` | your own kinds of ask: `{"name": "one-line definition"}` |
 | `drop_categories` | `[]` | built-in kinds to switch off |
