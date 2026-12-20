@@ -19,9 +19,10 @@ Run `python3 bin/agent-habits gui` from this checkout or `agent-habits gui` with
 The app listens on a random loopback port. Keep its private URL to yourself. Use `--no-open` to
 print the URL without opening the browser. Ctrl+C stops the app after current work finishes.
 
-1. The app reads supported local history into a private cache. Choose which sources to include
-   in analysis and a window of 7, 30, 90 or 365 days. The chart shows the selection.
-   **Shortlist** filters for common English phrases locally. It can miss unexpected habits.
+1. The app reads supported local history into a private cache. Pick a window of 7, 30, 90 or 365 days.
+   Each chat source has its own timeline. Taller marks mean more messages in that interval.
+   Select a row to include or exclude it. The message and chat totals update with your selection.
+   **Shortlist only** filters for common English phrases locally. It can miss unexpected habits.
 2. Pick Codex or Claude independently of those sources. Check the pending count and estimated
    time before starting. Labels from completed batches are reused. You can pause after active
    batches, change logins and resume. The app never switches automatically on failure.

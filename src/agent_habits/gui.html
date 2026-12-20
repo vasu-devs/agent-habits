@@ -5,78 +5,189 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Habits</title>
 <style>
-:root{color-scheme:light;--paper:#fff;--ink:#171820;--muted:#616574;--line:#e3e5ed;--soft:#f2f3f7;--blue:#2d4bff;--lime:#c6ff2e;--accent:var(--blue);--on:#fff;--danger:#ac2d3c;--mono:"Adwaita Mono",ui-monospace,monospace}
-:root[data-theme=dark]{color-scheme:dark;--paper:#303237;--ink:#fbfbfe;--muted:#c3c6d0;--line:#50535b;--soft:#41434a;--accent:var(--lime);--on:#171820;--danger:#ffb4bf}
-*{box-sizing:border-box}html{scrollbar-width:none}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Adwaita Sans","Helvetica Neue",sans-serif}
-[hidden]{display:none!important}h1,h2,p{margin:0}button,input,textarea{appearance:none;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 14px}
-button{font-size:14px;line-height:1.35;font-weight:650;cursor:pointer}button:hover:enabled{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
-button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-header,main,footer{max-width:1200px;margin:auto;width:90%}
-header,.flex,.line,footer,.logo,.group,.legend,.split{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,.line,footer,.split{justify-content:space-between}
-header{height:90px;border-bottom:1px solid var(--line)}.logo{font-weight:800;font-size:23px;letter-spacing:-1px}
-.logo svg{width:30px;height:30px;stroke-width:3.4;color:var(--accent)}
-.icon{border:0;display:flex;align-items:center;gap:8px;padding:9px}.icon:hover{background:var(--soft)}
-#theme{border-radius:50%;background:var(--soft);padding:11px}html[data-theme=dark] #moon,html:not([data-theme=dark]) #sun{display:none}
-main{margin:clamp(40px,9vh,110px) auto;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(40px,6vw,95px);align-items:start}
-small,.note,footer{font-size:14px;color:var(--muted)}.mono{font:13px/1.5 var(--mono)}
-.chart{background:var(--blue);color:white;border-radius:24px;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:8px}
-.chart .mono{color:var(--lime);font-weight:600}.chart h1{font-size:clamp(60px,6.8vw,100px);letter-spacing:-.065em;line-height:1.02;font-weight:850;margin-top:18px}
-#subtitle{font-size:18px;letter-spacing:-.4px}#bars{display:flex;height:160px;align-items:flex-end;gap:1%;margin:36px 0 4px}
-#bars div{flex:1;display:flex;flex-direction:column-reverse;height:100%;gap:1px;justify-content:flex-start}
-#bars i{border-radius:3px 3px 0 0}#bars div:hover{opacity:.7}
-#dates{font:13px var(--mono);color:#e0e6ff;border-top:1px solid #ffffff55;padding-top:10px}
-.legend{gap:12px 19px;margin-top:18px;font-size:14px}.legend span{display:flex;align-items:center;gap:7px}
-.legend i{display:block;width:11px;height:11px;border-radius:3px}
-h2{font-size:clamp(30px,3vw,42px);line-height:1.15;letter-spacing:-1.7px;margin-bottom:9px}
-.line{padding:19px 0;border-bottom:1px solid var(--line);font-weight:650;font-size:15px}
-.group{gap:6px}.group button{padding:8px 13px}.summary{margin:20px 0;color:var(--muted);font-size:14px}.primary{display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;min-height:52px;width:100%;border-radius:12px}
-#alert{color:var(--danger);margin:18px 0;font-size:15px}
-footer{padding:20px 0 34px;border-top:1px solid var(--line);font-size:13px}
-#notice{display:flex;align-items:center;gap:7px}
-#progress{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:24px 0}#progress div{height:100%;background:var(--accent)}
-#review{min-width:0}#cards{margin-top:18px}article{padding:18px 0;border-top:1px solid var(--line)}article .split{margin-bottom:10px}
-textarea,input{display:block;width:100%;background:var(--soft);resize:vertical}textarea{line-height:1.45;font-weight:600;min-height:95px}
-article small{display:block;margin-top:9px;overflow-wrap:anywhere}article button{font-size:13px;padding:6px 12px}
-article.dropped textarea{opacity:.5;text-decoration:line-through}article.dropped .decision{color:var(--danger)}
-#review .primary{margin-top:20px}#review #name{max-width:215px}#review .line{font-size:14px}
-#left{position:sticky;top:32px}#scan button,#saved button{margin-top:20px}
-@media(max-width:920px){main{grid-template-columns:1fr;gap:34px;margin:30px auto}main,header,footer{max-width:610px}#left{position:static}#bars{height:96px;margin-top:18px}.chart h1{margin-top:8px}header{height:74px}.chart{border-radius:19px}.line{padding:15px 0}}
-@media(max-width:540px){.logo{font-size:19px;gap:6px}.logo svg{width:24px}.chart{padding:20px}.chart h1{font-size:53px}.group{width:100%}.group button{flex:1;white-space:nowrap;padding:8px 10px}.line{gap:8px}.legend{margin-top:10px;gap:8px 13px;font-size:13px}#manage{padding:6px;font-size:13px}#subtitle{font-size:16px}#bars{height:75px}.flex{gap:5px}#review #name{max-width:none}}
+:root {
+ color-scheme:light;
+ --paper:#f7f6f1; --panel:#fffefa; --ink:#292821; --muted:#67665e;
+ --rule:#dfddd3; --wash:#efeee7; --accent:#b34323; --on:#fffaf5; --danger:#a32b27;
+ --clay:#d16b47; --jade:#378a7c; --iris:#8e77ae; --ochre:#ae7b2a; --rose:#bd5777;
+ --serif:Georgia,"Liberation Serif",serif;
+ --mono:"Adwaita Mono","SFMono-Regular",Consolas,monospace;
+}
+:root[data-theme=dark] {
+ color-scheme:dark;
+ --paper:#1b1c1a; --panel:#232522; --ink:#f4f0e7; --muted:#b4b4a9;
+ --rule:#3c3e38; --wash:#2d2f2b; --accent:#ff9874; --on:#34190e; --danger:#ffaca4;
+ --clay:#ed916e; --jade:#71bdab; --iris:#b49bda; --ochre:#dba95d; --rose:#e989a5;
+}
+* { box-sizing:border-box }
+[hidden],html[data-theme=light] #sun,html[data-theme=dark] #moon { display:none!important }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Adwaita Sans",system-ui,sans-serif }
+header,main,footer { width:min(858px,92%); margin:auto }
+header,footer,.split,.line,.flex,.logo,button,.group,#notice,.check,.label { display:flex; align-items:center; gap:12px }
+header,footer,.split,.line { justify-content:space-between }
+header { height:86px; border-bottom:1px solid var(--rule) }
+.logo { font:600 23px var(--serif); letter-spacing:-.8px; gap:9px }
+.logo svg { width:34px; height:34px; color:var(--accent); stroke-width:2.3 }
+svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none }
+button,input,textarea { font:inherit; color:inherit; border:1px solid var(--rule); border-radius:8px; background:var(--panel) }
+button { justify-content:center; padding:9px 15px; font-weight:550; cursor:pointer; gap:8px; font-size:14px; transition:background .14s,color .14s }
+button:hover { background:var(--wash) }
+button:disabled { opacity:.55; cursor:default }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.icon,.decision { border:none; background:none; padding:8px }
+#theme { border-radius:50%; width:38px; height:38px; border:1px solid var(--rule) }
+#manage { gap:8px }
+#manage span { color:var(--muted); font:12px var(--mono); background:var(--wash); border-radius:5px; padding:3px 6px }
+main { margin:48px auto 40px }
+h1,h2,p { margin:0 }
+h1,h2 { font:normal 42px/1.14 var(--serif); letter-spacing:-1.5px; text-wrap:balance }
+.note,#work { margin-top:8px; color:var(--muted) }
+.intro { align-items:end; margin-bottom:26px }
+.group { flex-wrap:wrap; gap:6px }
+#days { gap:0; border:1px solid var(--rule); border-radius:9px; padding:3px; background:var(--wash) }
+#days button { padding:6px 12px; font-size:13px; background:none; border:1px solid transparent; color:var(--muted); border-radius:6px }
+#days button:hover { color:var(--ink) }
+#days button[aria-pressed=true] { background:var(--panel); color:var(--ink); border-color:var(--rule); box-shadow:0 1px 2px #2218000a }
+.history,article { border:1px solid var(--rule); background:var(--panel); border-radius:15px; overflow:hidden; box-shadow:0 2px 4px #34260404 }
+.track { display:grid; grid-template-columns:155px 1fr 92px; column-gap:25px; width:100%; align-items:center; text-align:left; padding:0 24px }
+.axis { color:var(--muted); font-size:13px; height:45px }
+.axis span:last-child,.total { text-align:right }
+#dates,.total { font-family:var(--mono); font-weight:400 }
+#dates { font-size:12px }
+#sources .track { height:74px; border-radius:0; border:none; border-top:1px solid var(--rule); font-size:15px }
+#sources .track:focus-visible { outline-offset:-3px }
+.tick { display:grid; place-items:center; width:18px; height:18px; border:1px solid var(--muted); border-radius:5px; flex:none }
+[aria-pressed=true] .tick { background:var(--ink); border-color:var(--ink) }
+[aria-pressed=true] .tick::after { content:""; width:8px; height:4px; border:solid var(--panel); border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg) }
+.track[aria-pressed=false] { color:var(--muted) }
+.wave { display:flex; align-items:center; height:48px }
+.wave i { flex:1; height:100%; display:grid; place-items:center }
+.wave i::before { content:""; width:min(58%,10px); height:var(--volume); background:var(--tone); border-radius:12px }
+.wave .empty::before { height:4px; width:4px; background:var(--rule) }
+.wave i:hover { background:var(--wash); border-radius:5px }
+#sources>p { padding:20px 24px; border-top:1px solid var(--rule) }
+.selection { padding:11px 24px; border-top:1px solid var(--rule); font-size:14px }
+.check { gap:10px; padding:8px 0; background:none; border:none }
+.check:hover,.decision:hover,#refresh:hover { color:var(--accent); background:none }
+#subtitle { color:var(--muted) }
+#count { font-variant-numeric:tabular-nums }
+.run { margin-top:32px; gap:28px; align-items:flex-start }
+.run h2 { font:inherit; font-size:16px; font-weight:600; letter-spacing:normal }
+#models { margin-top:12px; flex-wrap:nowrap; gap:10px }
+#models button { min-width:106px; background:none; padding:10px 16px }
+#models button::before { content:""; width:14px; height:14px; border:1px solid var(--muted); border-radius:50% }
+#models button[aria-pressed=true]::before { border:5px solid var(--accent); width:6px; height:6px }
+#models button:hover,#models button[aria-pressed=true],#review [aria-pressed=true] { border-color:var(--accent); background:var(--panel); color:var(--accent) }
+.summary,small { display:block; color:var(--muted); font-size:14px; overflow-wrap:anywhere }
+.summary { margin-top:14px; max-width:560px }
+.primary { gap:18px; background:var(--accent); border:none; color:var(--on); padding:13px 19px; font-size:15px; border-radius:9px; white-space:nowrap }
+.primary:hover { background:var(--accent); filter:brightness(1.08) }
+.action { display:grid; justify-items:center; gap:11px; padding-top:35px }
+#estimate { color:var(--muted); font-size:13px; gap:6px; font-variant-numeric:tabular-nums }
+#estimate svg,footer svg { width:15px; height:15px }
+footer { border-top:1px solid var(--rule); padding:16px 0 28px; color:var(--muted); font-size:13px }
+#notice { gap:7px }
+#refresh { font-size:13px; padding-right:0 }
+#scan,#analyse,#saved { padding:50px 0 }
+#scan h2,#saved h2,#analyse h2 { font-size:34px }
+#progress { height:7px; background:var(--rule); border-radius:4px; margin:24px 0; overflow:hidden }
+#progress div { background:var(--accent); height:100%; transition:width .25s }
+#saved button,#scan button,.back,#save { margin-top:20px }
+#cards { margin:28px 0 }
+article { padding:14px 22px 20px; margin-bottom:16px }
+article b { overflow-wrap:anywhere }
+.decision { font-size:13px; color:var(--muted) }
+input,textarea { padding:10px 12px; min-width:0; background:var(--paper) }
+textarea { width:100%; display:block; resize:vertical; margin:8px 0 }
+.dropped textarea { text-decoration:line-through }
+.line { border-bottom:1px solid var(--rule); padding:16px 0; flex-wrap:wrap }
+#alert { color:var(--danger); margin-top:22px; overflow-wrap:anywhere }
+@media(max-width:820px) {
+ .intro { flex-direction:column; align-items:start; gap:18px }
+ .track { grid-template-columns:132px 1fr 72px; column-gap:16px }
+ main { margin:32px auto }
+}
+@media(max-width:600px) {
+ header,main,footer { width:calc(100% - 36px) }
+ header { height:68px }
+ .logo { font-size:19px; gap:6px }
+ .logo svg { width:28px; height:28px }
+ .flex { gap:4px }
+ #manage { font-size:13px; padding:6px; gap:5px }
+ #theme { width:34px; height:34px }
+ main { margin:26px auto 24px }
+ h1,h2 { font-size:34px }
+ .note { font-size:14px; margin-top:5px }
+ .intro { margin-bottom:14px; gap:16px }
+ #days { width:100% }
+ #days button { flex:1; padding:7px 0 }
+ .track { padding:0 13px; grid-template-columns:1fr auto; gap:0 10px }
+ .axis { height:35px; font-size:12px }
+ #dates { grid-row:1; grid-column:1/3; font-size:11px }
+ .axis>span { display:none }
+ #sources .track { height:75px; padding-block:9px; font-size:14px }
+ .wave { grid-column:1/3; grid-row:2; height:29px }
+ .label { gap:8px }
+ .selection { padding:8px 13px; font-size:12px; gap:6px; flex-wrap:wrap }
+ .check { font-size:13px; gap:8px }
+ .run { flex-direction:column; gap:17px; margin-top:21px }
+ .run>div,#models button,.primary { width:100% }
+ #models button { min-width:0 }
+ #models { margin-top:8px }
+ .summary { margin-top:10px; font-size:13px }
+ .action { padding:0; gap:8px }
+ footer { flex-wrap:wrap; gap:4px; padding:12px 0 }
+ #notice,#refresh { font-size:12px }
+ #refresh { padding-left:0 }
+ article { padding:12px }
+ #name { width:100% }
+}
+@media(max-width:360px) {
+ .logo { font-size:17px }
+ #live { display:none }
+ .selection { align-items:start; flex-direction:column }
+}
+@media(prefers-reduced-motion:reduce) { * { transition:none!important } }
 </style>
 </head>
 <body>
 <header>
-<div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 22V11M11 22V4M18 22V9M25 22V16"/></svg>Agent Habits</div>
+<div class="logo">
+<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 25A14 14 0 1 1 31.7 15M10 29a13 13 0 0 0 21-7M12 26A10 10 0 1 1 28 18M8 18a10 10 0 0 0 17.4 6.7M14 14a6 6 0 1 1-1.4 6.7M18 18h.1"/></svg>
+Agent Habits</div>
 <div class="flex">
-<button class="icon" id="manage" hidden>My habits</button>
+<button class="icon" id="manage" hidden>My habits <span id="live"></span></button>
 <button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
 <svg viewBox="0 0 24 24" id="moon"><path d="M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg>
 <svg viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
 </button></div>
 </header>
 <main>
-<section id="left">
-<div class="chart">
-<div class="split mono"><span id="period">CHAT HISTORY</span><span id="mode"></span></div>
-<h1 id="count">…</h1>
-<p id="subtitle">Reading local history</p>
-<div id="bars" role="img" aria-label="Messages by date"></div>
-<div class="split" id="dates"></div><div class="legend" id="legend"></div>
-</div>
-</section>
-<div>
 <section id="scan"><h2 id="scanHeading">Finding your chats</h2><p class="note">Reading local records. Nothing is being sent to a model.</p></section>
 <section id="choose" hidden>
-<h2>Find your habits</h2>
-<p class="note">Turn repeated requests into instructions for your agents.</p>
-<div class="line">Chat history<div id="sources" class="group"></div></div>
-<div class="line">Look back<div id="days" class="group"></div></div>
-<div class="line">Analyse<div id="filter" class="group"></div></div>
-<div class="line">Use my login with<div id="models" class="group"></div></div>
-<p id="cost" class="summary"></p>
-<button id="start" class="primary"><span id="cta">Find habits</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+ <div class="split intro">
+  <div><h1>Find your habits</h1><p class="note">Turn repeated requests into instructions for your agents.</p></div>
+  <div class="group" id="days" role="group" aria-label="History range"></div>
+ </div>
+ <div class="history">
+  <div class="track axis"><span>Chat source</span><div class="split" id="dates"></div><span>Messages</span></div>
+  <div id="sources" role="group" aria-label="Include chat sources"></div>
+  <div class="split selection">
+   <button class="check" id="filter" aria-pressed="false"><span class="tick"></span>Shortlist only</button>
+   <p aria-live="polite"><strong id="count"></strong> <span id="subtitle"></span></p>
+  </div>
+ </div>
+ <div class="split run">
+  <div>
+   <h2 id="providerLabel">Analyse with</h2>
+   <div id="models" class="group" role="group" aria-labelledby="providerLabel"></div>
+   <p id="cost" class="summary"></p>
+  </div>
+  <div class="action">
+   <button id="start" class="primary"><span id="cta">Find habits</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+   <div id="estimate" class="flex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="duration"></span></div>
+  </div>
+ </div>
 </section>
 <section id="analyse" hidden><h2 id="status">Looking for patterns</h2><p id="work"></p>
 <div id="progress"><div></div></div><button id="pause">Pause after active batches</button></section>
@@ -92,7 +203,6 @@ article.dropped textarea{opacity:.5;text-decoration:line-through}article.dropped
 </section>
 <section id="saved" hidden><h2 id="savedText"></h2><p class="note">Open a new session in your chosen agents to use them.</p><button class="back">Return to history</button></section>
 <p id="alert" role="alert" hidden></p>
-</div>
 </main>
 <footer><div id="notice"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Local app · No data sent until you start</div>
 <button id="refresh" class="icon"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>Refresh history</button></footer>
@@ -123,27 +233,48 @@ async function request(path='/state',body){
  finally{busy=false}
 }
 function select(opts){request('/select',{names:state.names,short:state.short,days:state.days,...opts})}
-function chart(){
+function historyTracks(){
  const s=state
- if(!s.graph)return
- $('count').textContent=fmt(s.messages)
- $('subtitle').textContent=(s.short?'shortlisted messages':'messages')+' across '+fmt(s.threads)+' chats'
- $('period').textContent='LAST '+s.days+' DAYS'
- $('mode').textContent=s.short?'SHORTLIST':'ALL MESSAGES'
- const colors={'claude-code':'white',codex:'var(--lime)',opencode:'#ffcc92',openclaw:'#ffaaba',gemini:'#99ebff',t3:'white'}
- const step=Math.ceil(s.days/32), series=Object.entries(s.graph).map(([k,data])=>[k,Array.from({length:Math.ceil(data.length/step)},(_,i)=>data.slice(i*step,i*step+step).reduce((a,b)=>a+b,0))])
- const peaks=(series[0]?.[1]||[]).map((_,i)=>series.reduce((n,x)=>n+x[1][i],0))
- const high=Math.max(...peaks,1)
  const date=n=>new Date((s.start-n*86400)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
- $('bars').replaceChildren(...peaks.map((n,i)=>{
-  const bar=node('div');bar.title=date(s.days-i*step)+' · '+n+' messages'
-  for(const [k,vs] of series){if(!vs[i])continue;const part=node('i');part.style.background=colors[k];part.style.height=Math.max(1,vs[i]/high*100)+'%';bar.append(part)}
-  return bar
+ $('count').textContent=fmt(s.messages)
+ $('subtitle').textContent=(s.messages===1?'message':'messages')+' in '+fmt(s.threads)+(s.threads===1?' chat':' chats')
+ $('dates').replaceChildren(...[s.days,Math.floor(s.days/2),0].map(n=>node('span',date(n))))
+ // Use the same time bins and scale for every source.
+ const step=Math.ceil(s.days/40)
+ const series={}
+ for(const [key,data] of Object.entries(s.graph)){
+  series[key]=Array.from({length:Math.ceil(s.days/step)},(_,i)=>
+   data.slice(i*step,(i+1)*step).reduce((a,b)=>a+b,0))
+ }
+ const high=Math.max(1,...Object.values(series).flat())
+ const colors={'claude-code':'clay',codex:'jade',opencode:'iris',openclaw:'ochre',gemini:'rose'}
+ $('sources').replaceChildren(...s.sources.map(k=>{
+  const active=s.names.includes(k)
+  const track=button(null,active,()=>select({names:flip(s.names,k)}))
+  track.className='track'
+  const label=node('span',s.titles[k]||k),wave=node('span'),tick=node('span')
+  tick.className='tick';label.className='label';label.prepend(tick)
+  wave.className='wave';wave.setAttribute('aria-hidden','true')
+  wave.style.setProperty('--tone','var(--'+(colors[k]||'jade')+')')
+  const bins=series[k]||Array(Math.ceil(s.days/step)).fill(0)
+  bins.forEach((n,i)=>{
+   const mark=node('i')
+   if(n)mark.style.setProperty('--volume',Math.max(10,n/high*100)+'%')
+   else mark.className='empty'
+   if(active){
+    const start=s.days-i*step
+    mark.title=date(start)+(step>1?' – '+date(Math.max(0,start-step)):'')+' · '+fmt(n)+(n===1?' message':' messages')
+   }
+   wave.append(mark)
+  })
+  const total=fmt(bins.reduce((a,b)=>a+b,0))
+  const count=node('span',active?total:'Excluded')
+  track.setAttribute('aria-label',label.textContent+(active?', '+total+' messages':', excluded'))
+  count.className='total'
+  track.append(label,wave,count)
+  return track
  }))
- $('dates').replaceChildren(node('span',date(s.days)),node('span',date(0)))
- $('legend').replaceChildren(...series.map(([k,values])=>{
-  const el=node('span',s.titles[k]+' '+fmt(values.reduce((a,b)=>a+b,0)));const sw=node('i');sw.style.background=colors[k];el.prepend(sw);return el
- }))
+ if(!s.sources.length)$('sources').append(node('p','No supported chats detected'))
 }
 function switches(id,keys,active,click){
  $(id).replaceChildren(...keys.map(k=>button(state.titles[k]||k,active.includes(k),()=>click(k))))
@@ -151,18 +282,25 @@ function switches(id,keys,active,click){
 function flip(list,k){return list.includes(k)?list.filter(x=>x!==k):[...list,k]}
 function choose(){
  const s=state
+ const focused=document.activeElement
+ const group=focused.parentElement
+ const index=group?Array.from(group.children).indexOf(focused):-1
  if(!s.providers.includes(provider))provider=s.providers.includes(s.provider)?s.provider:s.providers[0]
- switches('sources',s.sources,s.names,k=>select({names:flip(s.names,k)}))
- if(!s.sources.length)$('sources').textContent='No supported chats detected'
+ historyTracks()
  $('days').replaceChildren(...[7,30,90,365].map(n=>button(n===365?'1 year':n+' days',s.days===n,()=>select({days:n}))))
- $('filter').replaceChildren(button('All messages',!s.short,()=>select({short:false})),button('Shortlist',s.short,()=>select({short:true})))
+ toggle($('filter'),s.short)
  $('models').replaceChildren(...s.providers.map(k=>button(k==='codex'?'Codex':'Claude',k===provider,()=>{provider=k;choose()})))
+ if(['days','sources','models'].includes(group?.id))group.children[index]?.focus({preventScroll:true})
  const who=provider==='codex'?'Codex':'Claude'
  $('start').disabled=!provider||!s.messages
  $('cta').textContent=provider?'Find habits with '+who:'Connect a model'
  const rounds=s.batches?1+Math.ceil((s.batches-1)/3):0
- $('cost').textContent=!provider?'Install Codex or Claude Code and sign in to analyse chats.':!s.messages?'Select a source with messages or widen the date range.':
-  (s.short?'English phrase matching may miss subtle requests. ':'')+who+' will receive '+fmt(s.pending)+' message excerpts with prior reply snippets and activity, in '+s.batches+' batches'+(rounds?' (~'+Math.max(1,Math.round(rounds*(provider==='codex'?85:32)/60))+' min)':'')+'. One extra call may use saved evidence to write habits.'
+ $('estimate').hidden=!provider||!rounds
+ $('duration').textContent=s.batches+(s.batches===1?' batch':' batches')+' · ~'+Math.max(1,Math.round(rounds*(provider==='codex'?85:32)/60))+' min'
+ $('cost').textContent=(s.short?'Shortlist uses English phrases and may miss some requests. ':'')+
+  (!provider?'Install Codex or Claude Code and sign in to analyse chats.':!s.messages?'Select a source with messages or widen the date range.':
+   (s.pending?who+' will receive '+fmt(s.pending)+' excerpts with prior replies and activity through your login. ':'')+
+   'Writing habits may send saved evidence to '+who+' in one extra call.')
 }
 function review(){
  const s=state;targets=s.targets.filter(k=>s.enabled.includes(k));edits={}
@@ -197,11 +335,10 @@ function render(){
  if(!prior&&s.theme)theme(s.theme)
  for(const k of ['choose','scan','analyse','review','saved'])$(k).hidden=s.phase!==k
  $('manage').hidden=!s.live||s.phase!=='choose'
- $('manage').textContent='My habits ('+s.live+')'
+ $('live').textContent=fmt(s.live)
  $('refresh').hidden=s.phase!=='choose'
- $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'Local app · Review before sending':'Local app · Private session'
+ $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'Local app · You choose what to send':'Local app · Private session'
  error(s.error)
- chart()
  if(s.phase==='scan')$('scanHeading').textContent=s.reading?'Reading '+s.reading+' chats':'Finding your chats'
  if(s.phase==='choose')choose()
  if(s.phase==='analyse'){
@@ -216,6 +353,7 @@ function render(){
  prior=s.phase
  if(['scan','analyse'].includes(s.phase))timer=setTimeout(()=>request(),950)
 }
+$('filter').onclick=()=>select({short:!state.short})
 $('refresh').onclick=()=>select({refresh:true})
 $('start').onclick=()=>request('/analyse',{provider,pending:state.pending,names:state.names,days:state.days,short:state.short})
 $('manage').onclick=()=>request('/manage',{})
