@@ -7,15 +7,15 @@
 <style>
 :root {
  color-scheme:light;
- --paper:#f8f8fc; --panel:#fff; --ink:#211f33; --muted:#686779; --rule:#e3e2ec;
- --wash:#f1f0f7; --accent:#6846cf; --tint:#f4f0ff; --on:white; --danger:#b23847;
- --clay:#ed9874; --jade:#9180d8; --iris:#7195bf; --ochre:#b58e35; --rose:#bd5777;
+ --paper:#fafaf9; --panel:#fff; --ink:#181c1c; --muted:#626967; --rule:#e1e4e2;
+ --wash:#eef0ee; --accent:#08745a; --tint:#eaf7f1; --on:#fff; --danger:#b23847;
+ --clay:#d16e43; --jade:#349578; --iris:#627d9b; --ochre:#b58e35; --rose:#bd5777;
 }
 :root[data-theme=dark] {
  color-scheme:dark;
- --paper:#15141f; --panel:#201f2e; --ink:#f5f3ff; --muted:#b7b4cd; --rule:#353446;
- --wash:#2d2b40; --accent:#bba6ff; --tint:#342b52; --on:#211939; --danger:#ffafbf;
- --clay:#ffad84; --jade:#b39af9; --iris:#99bbff; --ochre:#dbaa58; --rose:#e989a5;
+ --paper:#151717; --panel:#1e2121; --ink:#f7f9f8; --muted:#adb7b5; --rule:#353939;
+ --wash:#292e2d; --accent:#77e1b0; --tint:#17382c; --on:#131916; --danger:#ffafbf;
+ --clay:#f69b72; --jade:#69ccaa; --iris:#99bbff; --ochre:#dbaa58; --rose:#e989a5;
 }
 * { box-sizing:border-box }
 [hidden],html[data-theme=light] #sun,html[data-theme=dark] #moon { display:none!important }
@@ -26,7 +26,7 @@ header,footer,.line,.split { justify-content:space-between }
 header { height:88px }
 .logo { font-size:21px; font-weight:780; letter-spacing:-.8px }
 canvas { image-rendering:pixelated }
-#mark { width:36px; height:24px }
+#mark { width:42px; height:24px }
 svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex:none }
 button,input,textarea,select { font:inherit; color:inherit; border:1px solid var(--rule); border-radius:10px; background:var(--panel) }
 button,select { cursor:pointer; padding:9px 14px; font-weight:580; font-size:14px; justify-content:center; transition:background .14s }
@@ -39,11 +39,9 @@ button:disabled { opacity:.55; cursor:default }
 #theme:hover { background:var(--wash) }
 h1,h2,p { margin:0 }
 .intro { overflow:hidden; border-radius:22px; position:relative; height:224px; background:var(--wash); isolation:isolate }
-#landscape,.intro::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
-.intro::after { content:""; background:linear-gradient(180deg,#efe7ff3b,transparent 75%) }
-[data-theme=dark] .intro::after { background:linear-gradient(155deg,#1715358c 10%,transparent 55%) }
-.copy { padding:33px 4.5%; color:#281f43 }
-[data-theme=dark] .copy { color:#fffcff }
+#landscape { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.copy { padding:28px 4.5%; color:#122c35 }
+[data-theme=dark] .copy { color:#fcffff }
 h1 { font-size:clamp(36px,4.2vw,52px); font-weight:770; line-height:1.12; letter-spacing:-.045em }
 .copy p { font-size:17px; font-weight:500; max-width:min(365px,48%); margin-top:10px; text-wrap:pretty }
 h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
@@ -66,12 +64,13 @@ h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
 .wave .empty::before { background:var(--rule); height:3px }
 .wave i:hover { background:var(--rule) }
 .switch { position:relative; display:block; flex:none; width:39px; height:23px; border-radius:16px; background:var(--muted) }
-.switch::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:white; box-shadow:0 1px 3px #22193838; transition:transform .16s }
+[data-theme=dark] [aria-pressed=false] .switch { background:#5d6563 }
+.switch::after { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:white; box-shadow:0 1px 3px #151a1838; transition:transform .16s }
 [aria-pressed=true] .switch { background:var(--accent) }
-[aria-pressed=true] .switch::after { transform:translateX(16px) }
+[aria-pressed=true] .switch::after { transform:translateX(16px); background:var(--on) }
 .selection { padding:21px 4px 0; font-size:14px; color:var(--muted) }
 .selection strong { color:var(--ink) }
-.run,.savePanel,article { padding:24px 26px; background:var(--panel); border:1px solid var(--rule); border-radius:18px; box-shadow:0 3px 9px #34245805 }
+.run,.savePanel,article { padding:24px 26px; background:var(--panel); border:1px solid var(--rule); border-radius:18px; box-shadow:0 3px 9px #14151506 }
 .run h2 { font-size:18px }
 #models { margin-top:14px }
 #models button { flex:1; padding:11px 4px; gap:8px; font-size:15px }
@@ -84,8 +83,8 @@ h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
 #estimate { padding:17px 0; font-size:14px; border-top:1px solid var(--rule) }
 #estimate .flex { gap:7px; color:var(--muted) }
 #estimate svg,footer svg { width:16px; height:16px }
-.primary { gap:9px; padding:13px; font-size:16px; background:var(--accent); color:var(--on); border:none; width:100%; border-radius:11px; font-weight:650 }
-.primary:hover { background:var(--accent); filter:brightness(1.08) }
+.primary { gap:9px; padding:13px; font-size:16px; background:var(--ink); color:var(--on); border:none; width:100%; border-radius:11px; font-weight:650 }
+.primary:hover { background:var(--ink); filter:brightness(1.14) }
 .summary,small,.note,#work { display:block; color:var(--muted); font-size:14px; font-weight:420; overflow-wrap:anywhere }
 .summary { margin-top:14px; font-size:13px; text-wrap:pretty }
 footer { padding:0 0 32px; color:var(--muted); font-size:13px }
@@ -133,20 +132,18 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 }
 @media(max-width:706px) {
  .intro { height:252px; border-radius:17px }
- .intro::after { background:linear-gradient(#e6dcff99,transparent 56%) }
- [data-theme=dark] .intro::after { background:linear-gradient(#181636bf,transparent 60%) }
  .copy { padding:21px 22px }
  .copy p { max-width:360px; font-size:14px }
  h1 { font-size:32px }
 }
 @media(max-width:520px) {
  .logo { gap:7px; font-size:18px }
- #mark { width:27px; height:18px }
+ #mark { width:32px; height:18px }
  #manage { font-size:13px; padding:6px; gap:6px }
  #manage svg { display:none }
  #theme { padding:8px }
  header .flex,.toolbar .flex { gap:3px }
- .intro { height:226px }
+ .intro { height:252px }
  .copy { padding:17px 19px }
  .copy p { margin-top:6px }
  h2 { font-size:18px }
@@ -166,7 +163,7 @@ textarea { display:block; resize:vertical; margin:8px 0 }
  #live,.wave { display:none }
  .track { grid-template-columns:1fr 40px }
  .logo { font-size:16px }
- .intro { height:246px }
+ .intro { height:265px }
  .copy { padding:15px }
  h1 { font-size:29px }
  .toolbar h2 { font-size:16px }
@@ -176,7 +173,7 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 </head>
 <body>
 <header>
- <div class="logo"><canvas id="mark" width="18" height="12" aria-hidden="true"></canvas>Agent Habits</div>
+ <div class="logo"><canvas id="mark" width="21" height="12" aria-hidden="true"></canvas>Agent Habits</div>
  <div class="flex">
   <button class="icon" id="manage" hidden><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>My habits <span id="live"></span></button>
   <button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
@@ -247,56 +244,71 @@ const key=location.hash.slice(1)||sessionStorage.getItem('key')||''
 sessionStorage.setItem('key',key)
 history.replaceState(null,'',location.pathname)
 let state,provider='',busy=false,timer,prior='',targets=[],edits={},mode='light'
-// A small pixel landscape. Draw at native pixel scale so the fox and the
-// horizon keep their proportions on narrow screens and different zoom levels.
-const foxFace=[
- '  ##          ##  ',
- ' #oo#        #oo# ',
- ' #oyy########yyo# ',
- ' #oyooooooooooyo# ',
- ' #oooooooooooooo# ',
- ' #oooooooooooooo# ',
- '#oooo#oooooo#oooo#',
- '#wwoo#oooooo#ooww#',
- ' #wwwoowwwwoowww# ',
- '  ##www####www##  ',
- '    ###wwww###    ',
- '       ####       '
-]
-const foxColors={'#':'#30223b',o:'#f57430',y:'#ffbd5c',w:'#fffaed',r:'#bd442d',s:'#eab4a3',b:'#a195bf',p:'#66587b',l:'#d5cff0'}
-function sprite(ctx,rows,x,y,colors=foxColors){
+// Small and large pixel drawings share the same shell and skin colors.
+const turtleColors={
+ '#':'#122e30', g:'#80df9c', h:'#c1f59d', s:'#39b98b', d:'#197663',
+ e:'#17674c', a:'#23aa74', b:'#70d765', c:'#c8ee70',
+ w:'#fffbd8', y:'#ffda75', t:'#eda554', p:'#ff9979',
+ l:'#f3f5e8', m:'#b5cace', n:'#638497'
+}
+function sprite(ctx,rows,x,y){
  rows.forEach((line,j)=>[...line].forEach((c,i)=>{
-  if(colors[c]){ctx.fillStyle=colors[c];ctx.fillRect(x+i,y+j,1,1)}
+  const color=turtleColors[c]
+  if(color){ctx.fillStyle=color;ctx.fillRect(x+i,y+j,1,1)}
  }))
 }
-sprite($('mark').getContext('2d'),foxFace,0,0)
-const fox=[
- '         ##           ##                  ',
- '        #oo#         #oo#                 ',
- '        #oyy#       #yyo#                 ',
- '        #oyww#######wwyo#                 ',
- '        #oywooyyyyyoooyo#                 ',
- '        #oyoooooooooooyo#                 ',
- '        #yoooooooooooooo#                 ',
- '       #yooooooooooooooo#                 ',
- '       #oooo#oooooo#ooooo#                ',
- '      #ooooo#oooooo#ooooo#                ',
- '      #wwwoo#oooooo#oooww#                ',
- '       #wwwoowwwwwwoowww#                 ',
- '        ##www###wwwwwww#                  ',
- '          ##wwwwwwwww##              ##   ',
- '           #rrwwwwwrro#             #ww#  ',
- ' ###########owwwwwwrooo#           #www#  ',
- ' #lllllllb#oywwwwwwoooo#         ##wwww#  ',
- ' #lllllllb#oywwwwwwooooo#      ##oowwww#  ',
- '  #lllllllb#wwwwwwoooooo#   ###oyyoowww#  ',
- '  #lllwwllb#wwwwwoooooooo###oyyyooorow#   ',
- '  #lllwwllb#wwwwoooooooooooyyoooooorrr#   ',
- '   #lllllllb#wwwooorrroooorooooooorrr#    ',
- '   #bbbbbbbb#swwoorooorooorroooorrrr#     ',
- '   #pppppppp#####roooorrrrorrrrrrr##      ',
- '    #bbbbbbbbbbb#wwrrrrrrrrr######        ',
- '     #######################              '
+sprite($('mark').getContext('2d'),[
+ '          ######',
+ '  ####  ##bccbaa##',
+ ' #hhhg##cbaeaabba#',
+ '#hgggg#baaeeaaaaea#',
+ '#gg#gg#eeeaaeeeaaa#',
+ '#gg#gg#abaeabbaeaa#',
+ '#wggps#eaaeaaaaeae##',
+ ' #wwgss#eeeeeeeeee#s#',
+ '  ###gg#yyyyyyyyyt##',
+ '    #gss##tttt##sg#',
+ '   #ggs#  ####  #sg#',
+ '    ###          ##'
+],0,0)
+const turtle=[
+ '                            #########',
+ '                         ###ccccbbbaa###',
+ '           ########     #cccbbbeebbaaaae#',
+ '         ##hhhhhhgg##  #cbbbbeeaaeeeeaaae#',
+ '        #hhgggggggggg##cbbbbeabbbaaaaeaaae#',
+ '       #hggggggggggggg#bbbbeabbbbaaaaeaaaa#',
+ '      #hggggggggggggggg#bbaeabbaaaaaaaeaaee#',
+ '      #ggggg###gggggggg#aaaeaaaaaaaaaaeeeea#',
+ '      #ggggg#w#gggggggg#eeeeaaaaaaaaaeabbaa#',
+ '      #ggggg###gggggggg#bbbaeeaaaaaaeaabbaa#',
+ '      #ggggg###gpppgggs#bbaaabeeeeeeaaaaaae#',
+ '      #gswww#gggpppgggs#aaaaaeabbaaeaaaaaae#',
+ '       #####wwwwwggggss#aaaaeabbbbaaeaaaaae#',
+ '        #wwwwwwwwwwgss#eeeeeeaaaaaaaeeeeeee#',
+ '         ##wwwwwwgggs#yyyyyyyeeeeeeeeyyyyyyy#',
+ '           ###ggggggs#wwyyyyyyyyyyyyyyyyyyyt#',
+ '              #sgggggg#tttttttttttttttttttt#  #',
+ '              #wggggggg#############ggggg###gg#',
+ '               #wgggggg#yyyyyyyyyt#gggggs#sss#',
+ '              ##wgghhgg#yyyytyyytt#ggggsss###',
+ '             #gg#gggggg#ttttttttt#gggggsss#',
+ '             #ss#ggggss###########gggggsss#',
+ '              ##ggggss#          #ggggsss#',
+ '               #######            #######'
+]
+const laptop=[
+ '#############',
+ '#lllllllllllm#',
+ '#lmmmmmmmmmmm#',
+ ' #lmmmmmmmmmmm#',
+ ' #lmmmmmwwmmmm#',
+ '  #lmmmwwwwmmmm#',
+ '  #lmmmmwwmmmmm#',
+ '   #lmmmmmmmmmmm#',
+ '   #nnnnnnnnnnnn#########',
+ '    #mmmmmmmmmmmmmmmmmmn#',
+ '     ###################'
 ]
 function drawScene(){
  const el=$('landscape'),dark=mode==='dark',w=Math.round(el.clientWidth/2.5)
@@ -315,99 +327,125 @@ function drawScene(){
    box(x-half,y+j,half*2+1,1,color)
   }
  }
- const horizon=h-20,small=el.clientWidth<650
- const perch=Math.round(w*(small ? .74 : .81)),sun=Math.round(w*(small ? .38 : .617))
+ // Leave clear sky behind the title. On phones the whole bay sits below it.
+ const small=el.clientWidth<650
+ const horizon=h-(small?25:24)
+ const shore=Math.round(w*(small ? .66 : .785))
+ const sun=Math.round(w*(small ? .235 : .59)),sy=horizon-(small?11:18)
  const sky=ctx.createLinearGradient(0,0,0,horizon)
- const tones=dark?['#242246','#403579','#77559f','#d484a6']:['#cfc5f8','#f4d6e8','#ffdcbb','#ffeab9']
- tones.forEach((color,i)=>sky.addColorStop([0,.42,.76,1][i],color))
+ const tones=dark?['#091934','#112e53','#245077','#4e8294']:['#89dbfa','#aceaf9','#cef2f5','#fff8d2']
+ tones.forEach((color,i)=>sky.addColorStop([0,.53,.84,1][i],color))
  box(0,0,w,h,sky)
- if(dark)for(let i=0;i<w/4;i++){
+ if(dark)for(let i=0;i<w/3;i++){
   const x=rand()*w,y=rand()*horizon
-  if(small ? y<42 : x<w*.47&&y<56)continue
-  box(x,y,1,1,'#fdfaff99')
-  if(i%12===0){
-   box(x-1,y,3,1,'#fffbda');box(x,y-2,1,5,'#fffbda')
+  if(small?y<42:x<w*.47&&y<62)continue
+  box(x,y,1,1,'#f3fffabb')
+  if(i%14===0){
+   box(x-1,y,3,1,'#f3fff9');box(x,y-2,1,5,'#f3fff9')
   }
  }
- const sy=horizon-(small?20:26)
- disk(sun,sy,18,'#fffbc925');disk(sun,sy,14,'#fffbc944')
- disk(sun,sy,11,dark?'#fff6d9':'#fffbd7')
- if(dark)disk(sun+5,sy-4,10,'#54428d')
- // Small, stepped clouds and sunlit edges.
- function cloud(x,y,len){
-  const shadow=dark?'#9677bb77':'#fff2ddaa',light=dark?'#ffb8cd66':'#fff9e7dd'
-  for(let i=0;i<6;i++){
-   const n=Math.round(len*(.2+rand()*.45)),a=Math.round(rand()*len*.75)
-   const depth=Math.round(2+rand()*6)
-   box(x+a,y-depth,n,depth,shadow)
-   box(x+a+2,y-depth-1,n-4,1,light)
+ const radius=small?8:12
+ disk(sun,sy,radius+5,dark?'#a3ffed15':'#fffae355')
+ disk(sun,sy,radius+2,dark?'#a3ffed21':'#fff8d994')
+ disk(sun,sy,radius,dark?'#fffce5':'#ffce5c')
+ if(dark)disk(sun+4,sy-3,radius-1,'#1b4369')
+ function cloud(x,y,width){
+  const shade=dark?'#346381':'#def9f9',edge=dark?'#50839d':'#fffef0'
+  for(let i=0;i<width;i++){
+   const t=i/width
+   const profile=Math.max(0,1-Math.abs(t-.5)*2)
+   const depth=1+2*Math.floor(profile*(3.7+1.6*Math.cos(t*27))+.4)
+   box(x+i,y-depth,1,depth,shade)
+   box(x+i,y-depth,1,Math.max(1,depth-2),edge)
   }
-  box(x-5,y,len+10,1,light);box(x+6,y+3,len*.5,1,shadow)
+  box(x-4,y,width+7,1,edge);box(x+3,y+3,width*.42,1,shade)
  }
- cloud(w*.457,horizon-(small?20:30),34)
- cloud(w*.72,horizon-(small?23:43),32)
- cloud(w*.87,horizon-(small?19:29),51)
- if(small)cloud(w*.07,horizon-5,47)
- for(let i=0;i<46;i++)box(w*rand(),horizon-9*rand(),4+rand()*28,1,dark?'#ffa8ac44':'#fffbe680')
- const peaks=dark?['#805e9d','#554883','#363465','#222447']:['#ce9fc8','#a58fc4','#796ea5','#494e81']
- // Ridge profiles are measured from the waterline, leaving sky for the copy.
- function ridge(points,paint,roughness){
-  const levels=[]
-  let segment=0,noise=0
-  for(let x=0;x<w;x++){
-   while(points[segment+1][0]*w<x)segment++
-   const [u,a]=points[segment],[v,b]=points[segment+1]
-   noise=.81*noise+(rand()-.5)*roughness
-   const y=Math.round(horizon-a-(b-a)*(x/w-u)/(v-u)+noise)
-   levels.push(y)
-   box(x,y,1,h-y,paint)
+ if(!small){
+  cloud(w*.46,horizon-12,Math.min(33,Math.floor(w*.075)))
+  cloud(w*.68,19,49)
+  cloud(w*.8,horizon-16,38)
+ }else{
+  cloud(w*.42,horizon-13,27)
+  cloud(-9,horizon-4,24)
+ }
+ const island=dark?['#285470','#193e56','#143041']:['#8ccaca','#4aafa9','#22877d']
+ function cape(x,y,width,height,color){
+  for(let i=0;i<width;i++){
+   const u=i/width
+   const level=height*Math.sin(Math.PI*u)*(.7+.17*Math.cos(13*u)+.14*Math.sin(29*u))
+   const depth=Math.round(level+rand()*1.5)
+   box(x+i,y-depth,1,depth,color)
   }
-  return levels
  }
- const back=ridge([[0,3],[.22,0],[.38,3],[.5,12],[.57,5],[.68,19],[.7,16],[.75,26],[.84,13],[.94,29],[1,25]],peaks[0],1.6)
+ cape(w*.67,horizon,w*.44,small?10:17,island[0])
+ cape(w*.75,horizon,w*.38,small?8:12,island[1])
+ cape(-.1*w,horizon,.26*w,small?5:3,island[0])
+ // Horizontal bands of water, with a broken reflection below the sun.
+ const water=dark?['#286582','#1e7187','#157881','#15515e']:['#31b9ce','#43d6dc','#6ee5df','#a1f3de']
+ water.forEach((tone,i)=>box(0,horizon+i*6,w,7,tone))
+ for(let i=0;i<w*.64;i++){
+  const x=rand()*w,y=horizon+rand()*24
+  box(x,y,1+rand()*9,1,rand()>.5?'#f9fff77a':'#09567b33')
+ }
+ for(let i=0;i<21;i++){
+  const span=radius*(1-i/40)
+  box(sun+rand()*span*2-span-3,horizon+i,2+rand()*7,1,dark?'#bcfff2cc':'#fffbc2')
+ }
+ if(!small){
+  const x=Math.round(w*.44)
+  for(let j=0;j<11;j++)box(x-Math.floor(j*.64),horizon-9+j,1+Math.floor(j*.64),1,'#fffceb')
+  for(let j=0;j<7;j++)box(x+2,horizon-5+j,1+Math.floor(j*.55),1,dark?'#89c3cc':'#ff9271')
+  box(x-7,horizon+3,15,1,island[2]);box(x-5,horizon+4,11,1,island[2])
+ }
+ const sand=dark?['#577677','#426063','#2e5257']:['#ffe5a3','#facb80','#da9d65']
  for(let x=0;x<w;x++){
-  const y=back[x],deep=horizon-y
-  if(deep>12)box(x,y,1,Math.max(0,(deep-12)*.65+rand()*3),dark?'#ad7eaf':'#ffe2d7')
-  if(deep>8&&rand()>.5)box(x,y+4+rand()*4,1,rand()*6,dark?'#9170a8':'#e3b4cc')
+  const crest=Math.sin(x*.044)*1.3+Math.sin(x*.122)*.7
+  const y=Math.round(h-5-10*Math.exp(-(((x-shore)/(small?45:77))**2))+crest)
+  box(x,y-3,1,3,dark?'#94dad4':'#fffdea')
+  box(x,y,1,h-y,sand[0])
+  box(x,y+2,1,h-y,sand[1])
+  if(rand()<.32)box(x,y+rand()*12,1+rand()*3,1,rand()<.6?sand[0]:sand[2])
  }
- ridge([[0,5],[.17,-2],[.32,1],[.45,7],[.49,5],[.53,8],[.62,0],[.75,13],[.8,9],[.93,18],[1,22]],peaks[1],1.3)
- const lake=ctx.createLinearGradient(0,horizon,0,h)
- lake.addColorStop(0,dark?'#c28bb9':'#ffddc4');lake.addColorStop(1,dark?'#5a518d':'#8a88c5')
- box(0,horizon,w,h,lake)
- for(let i=0;i<110;i++){
-  const x=w*rand(),y=horizon+(h-horizon)*rand()
-  box(x,y,rand()*16,1,Math.abs(x-sun)<16?'#fff7ce':'#f7d2e97a')
- }
- function pine(x,y,size,color){
-  box(x,y-size,1,size,color)
-  for(let i=2;i<size;i++){
-   const r=Math.floor(i*.21*(.55+rand()*.6))+(i%5===0?1:0)
-   box(x-r,y-size+i,2*r+1,1,color)
+ const leaves=dark?['#091f2a','#123a40','#216058']:['#104446','#16705f','#3da36a']
+ // A palm curving in from the right, each leaf made of stepped fronds.
+ function palm(x,y,height){
+  const base=w-6
+  for(let i=0;i<height;i++){
+   const t=i/height,px=x+(base-x)*(1-(1-t)**1.6)
+   const size=3+Math.floor(4*t)
+   box(px,y+i,size,1,dark?'#092330':'#583c32')
+   if(i%5!==0)box(px,y+i,size-2,1,dark?'#163645':'#986044')
+  }
+  for(const [reach,rise,fall] of [[-34,19,23],[30,26,25],[-21,36,24],[15,39,23],[-22,14,30],[17,10,24],[-9,4,23]]){
+   for(let i=0;i<Math.abs(reach);i++){
+    const t=i/Math.abs(reach),px=x+Math.sign(reach)*i
+    const py=y+t*(fall*t-rise)*(small ? .68 : 1)
+    const len=1+Math.round(4*Math.sin(t*Math.PI))
+    box(px,py,1,len+(i%4?3:0),leaves[0])
+    if(i%5!==3)box(px,py,1,len,leaves[1])
+    if(i%4)box(px,py,1,1,leaves[2])
+   }
   }
  }
- const bank=ridge([[0,3],[.12,0],[.24,-2],[.44,1],[.55,-4],[.62,-24],[.69,-4],[.79,4],[.91,7],[1,17]],peaks[2],.7)
- for(let x=0;x<w;x+=2)if(bank[x]<h-8)pine(x,bank[x]+1,Math.floor(2+rand()*4),peaks[2])
- for(let i=0;i<32;i++){
-  const x=i%2?w-rand()*w*.135:rand()*w*.22
-  const size=8+rand()*Math.max(4,x>w*.5?(x/w-.845)*215:(.22-x/w)*55)
-  pine(x,h-3,Math.floor(size),peaks[3])
- }
- const ground=dark?['#27203f','#403261','#805397','#f8a0ac']:['#363457','#555677','#8f8391','#ffe99c']
- for(let x=0;x<w;x++){
-  const dx=x-perch
-  const y=dx>-37?h-10+Math.max(0,Math.floor((-dx-19)*.22))+Math.round(Math.sin(x*.14)):h-3+Math.round(3*Math.sin(x*.09))
-  box(x,y,1,h-y,ground[0])
-  box(x,y,1,1+rand()*3,ground[1])
-  if(rand()<.8)box(x,y-rand()*2,1,2,ground[2])
-  if(rand()<.07){
-   box(x,y-4,1,4,ground[1]);box(x-1,y-5,3,2,rand()<.5?ground[3]:'#ff9283')
+ const crown=small?horizon-26:21
+ palm(w-(small?12:22),crown,h-crown)
+ for(const side of [0,w-1]){
+  for(let i=0;i<25;i++){
+   const length=3+rand()*14
+   const dx=(side?-1:1)*rand()*1.65
+   for(let j=0;j<length;j++){
+    const y=h-j*.9+j*j*.02
+    box(side+dx*j,y,Math.ceil(4*(1-j/length)),2,leaves[i%3])
+   }
   }
  }
- for(const x of [w-13,w-27,w-4,3,11])pine(x,h-6,Math.round(x>w/2?35+rand()*27:16+rand()*8),ground[0])
- sprite(ctx,fox,perch-19,h-35)
+ const left=shore-21
+ box(left-5,h-6,53,2,sand[2])
+ sprite(ctx,turtle,left,h-30)
+ sprite(ctx,laptop,left-6,h-17)
  for(const [i,j] of [[0,0],[9,-5],[15,1]]){
-  const x=sun+16+i,y=sy-(small?6:12)+j
-  box(x,y,1,1,peaks[3]);box(x-2,y-1,2,1,peaks[3]);box(x+1,y-1,2,1,peaks[3])
+  const x=sun+radius+6+i,y=sy-(small?6:10)+j
+  box(x,y,1,1,leaves[0]);box(x-2,y-1,2,1,leaves[0]);box(x+1,y-1,2,1,leaves[0])
  }
 }
 new ResizeObserver(drawScene).observe($('landscape'))
