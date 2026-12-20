@@ -196,7 +196,7 @@ def main(argv=None) -> None:
     p = sub.add_parser("setup")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--name")
-    p.add_argument("--yes", action="store_true", help="keep every habit found, ask nothing")
+    p.add_argument("--yes", action="store_true", help="keep every habit found, ask nothing, write no other agent's file")
     p.add_argument("--json", action="store_true", help="ask nothing, print the habits found as JSON (plugin)")
     p.add_argument("--no-hooks", action="store_true", help="leave settings.json alone (the plugin has hooks)")
     p.add_argument("--settings", default=str(Path.home() / ".claude/settings.json"))

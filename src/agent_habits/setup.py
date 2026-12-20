@@ -142,9 +142,11 @@ def run(a) -> None:
 
     from .cli import write_report
     others = [x for x in deliver.detect() if x not in deliver.enabled()]
-    if others and not a.json:
+    # Another agent's instructions file is the developer's own file: only a person's "yes" adds a block to it,
+    # never --yes or --json (scripts and the plugin), which keep every habit but write nowhere else.
+    if others and not (a.json or a.yes):
         listed = ", ".join(f"{deliver.NAMES[x]} ({deliver.TARGETS[x][1]})" for x in others)
-        if a.yes or not _ask(f"\nAlso give these habits to {listed}? [Y/n] ", "y").lower().startswith("n"):
+        if not _ask(f"\nAlso give these habits to {listed}? [Y/n] ", "y").lower().startswith("n"):
             write_json(CONFIG, {**read_json(CONFIG, {}), "write_to": deliver.enabled() + others})
     write_report(state)
     files = deliver.sync(state)

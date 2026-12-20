@@ -163,8 +163,13 @@ class CodexOnlyTest(unittest.TestCase):
             if subprocess.run(["sh", "-c", "command -v claude"], env=env, capture_output=True).returncode == 0:
                 self.skipTest("a system-wide claude is on /usr/bin")
             (home / "driver.py").write_text(DRIVER)
-            r = subprocess.run([sys.executable, str(home / "driver.py"), str(SRC), "setup", "--yes", "--name", "Sam"],
-                               env=env, capture_output=True, text=True, timeout=60)
+            run = lambda args, answers="": subprocess.run(
+                [sys.executable, str(home / "driver.py"), str(SRC), "setup", "--name", "Sam", *args],
+                input=answers, env=env, capture_output=True, text=True, timeout=60)
+            r = run(["--yes"])  # a script: keeps every habit, writes no other agent's file
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("agent-habits:begin", (home / ".codex/AGENTS.md").read_text())
+            r = run([], "y\n")  # a person (habits already kept by the run above): yes to Codex
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("from Codex", r.stdout)
             agents = (home / ".codex/AGENTS.md").read_text()
