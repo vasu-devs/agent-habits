@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,8 @@ def _git_name() -> str:
 
 def plugin_installed() -> bool:
     """True when the Claude Code plugin is installed: it brings its own hooks, so settings.json stays untouched."""
-    plugins = read_json(Path.home() / ".claude/plugins/installed_plugins.json", {})
+    cfg_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    plugins = read_json(cfg_dir / "plugins/installed_plugins.json", {})
     plugins = plugins.get("plugins", {}) if isinstance(plugins, dict) else {}
     return any(k.split("@")[0] == "agent-habits" for k in plugins)
 

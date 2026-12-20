@@ -120,6 +120,18 @@ class SetupTest(unittest.TestCase):
         self.assertFalse(settings.exists())
         self.assertEqual(json.loads((self.data / "config.json").read_text())["name"], "the developer")
 
+    def test_plugin_install_means_settings_stay_untouched(self):
+        cfg = self.home / "claude-config"
+        (cfg / "plugins").mkdir(parents=True)
+        (cfg / "plugins/installed_plugins.json").write_text(json.dumps(
+            {"version": 2, "plugins": {"agent-habits@agent-habits": [{"scope": "user"}]}}))
+        self.env["CLAUDE_CONFIG_DIR"] = str(cfg)
+        settings = self.home / ".claude/settings.json"
+        r = self.setup_run(["--yes", "--settings", str(settings)])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(settings.exists(), "the plugin brings its own hooks; two sets would inject twice")
+        self.assertIn("plugin brings its own", r.stdout)
+
     def test_no_claude_cli_stops_before_reading(self):
         env = {**self.env, "PATH": "/usr/bin:/bin"}
         if subprocess.run(["sh", "-c", "command -v claude"], env=env, capture_output=True).returncode == 0:
