@@ -18,7 +18,7 @@ from pathlib import Path
 
 from . import config, deliver, extract, install, label, model, promote, setup
 from .scrub import looks_injected
-from .store import (CONFIG, DATA, HOME, PAIRS, LABELS, PROJECTS, load_state, read_json, read_jsonl,
+from .store import (CONFIG, DATA, HOME, PAIRS, LABELS, PROJECTS, STATE, load_state, read_json, read_jsonl,
                     run_lock, save_state, write_json)
 
 SETTINGS = Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
@@ -27,6 +27,37 @@ DAYS = (7, 30, 90, 365)
 
 class Invalid(Exception):
     pass
+
+
+def display_path(file: Path) -> str:
+    file = file.absolute()
+    if file.is_relative_to(Path.home()):
+        return "~/" + str(file.relative_to(Path.home()))
+    return str(file)
+
+
+def habit_row(h: dict) -> dict:
+    return dict(id=h["id"], line=h["line"], project=h.get("project") or "Everywhere",
+                evidence=setup._evidence(h))
+
+
+def saved_library() -> dict:
+    """Read only persisted instructions. A scan or unsaved review may be in progress."""
+    rows = [habit_row(h) for h in load_state()["habits"].values() if h["status"] == "live"]
+    destinations = []
+    for agent in deliver.enabled():
+        file = deliver.path(agent)
+        try:
+            block = file.read_text().partition(deliver.BEGIN)[2]
+            body, end, _ = block.partition(deliver.END)
+            entries = {line[line.index("["):] for line in body.splitlines() if "[" in line} if end else set()
+            count = sum(f"[{row['id']}] {row['line']}" in entries for row in rows)
+        except FileNotFoundError:
+            count = 0
+        except (OSError, UnicodeError):
+            count = None
+        destinations.append(dict(name=deliver.NAMES[agent], path=display_path(file), count=count))
+    return dict(habits=rows, file=display_path(STATE), destinations=destinations)
 
 
 class Session:
@@ -137,14 +168,15 @@ class Session:
 
     def view(self):
         with self.lock:
-            live = [h for h in (self.draft or load_state())["habits"].values() if h["status"] == "live"]
+            live = {hid for hid, h in load_state()["habits"].items() if h["status"] == "live"}
             suggestions = []
             if self.phase == "review":
-                suggestions = [dict(id=h["id"], line=h["line"], project=h.get("project") or "Everywhere",
-                                    evidence=setup._evidence(h)) for h in live]
+                suggestions = [dict(habit_row(h), isNew=h["id"] not in live)
+                               for h in self.draft["habits"].values() if h["status"] == "live"]
+                suggestions.sort(key=lambda row: not row["isNew"])
             return dict(phase=self.phase, theme=self.theme, reading=self.reading, start=self.start, manage=self.manage_only, installed=self.installed,
                         claude=bool(shutil.which("claude")) or self.installed,
-                        files={k: deliver.TARGETS[k][1] for k in self.targets}, error=self.error, names=self.names, sources=self.sources,
+                        files={k: display_path(deliver.path(k)) for k in self.targets}, error=self.error, names=self.names, sources=self.sources,
                         titles=setup.AGENT_NAMES, providers=self.providers, provider=self.default, days=self.days,
                         short=self.short, targets=self.targets, enabled=deliver.enabled(), progress=self.progress,
                         paused=self.pause.is_set(), live=len(live), suggestions=suggestions,
@@ -207,6 +239,11 @@ class Session:
                 self.apply(body)
             elif path == "/back" and self.phase in ("review", "saved"):
                 self.phase, self.draft, self.error = "choose", None, ""
+            elif path == "/manage" and self.phase in ("choose", "saved"):
+                self.manage_only = True
+                self.original = load_state()
+                self.draft = copy.deepcopy(self.original)
+                self.phase = "review"
             elif self.phase != "choose":
                 raise Invalid("This action is no longer available. Reload the page.")
             elif path == "/select":
@@ -232,11 +269,6 @@ class Session:
                 self.pause.clear()
                 self.manage_only = False
                 self.launch(self.analyse)
-            elif path == "/manage":
-                self.manage_only = True
-                self.original = load_state()
-                self.draft = copy.deepcopy(self.original)
-                self.phase = "review"
             else:
                 raise Invalid("Unknown action.")
 
@@ -269,9 +301,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({}, 403)
         if self.path == "/":
             return self.reply(Path(__file__).with_name("gui.html").read_bytes(), html=True)
-        if self.path != "/state" or not self.authorized():
+        if self.path not in ("/state", "/library") or not self.authorized():
             return self.reply({}, 403)
-        self.reply(self.server.session.view())
+        self.reply(saved_library() if self.path == "/library" else self.server.session.view())
 
     def authorized(self):
         return self.headers.get("Host") == self.server.host and secrets.compare_digest(
@@ -294,6 +326,16 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": "Could not save all changes. Check permissions and retry."}, 500)
 
 
+def open_browser(url: str) -> None:
+    try:
+        if webbrowser.open(url):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    print("Browser did not open. Use the private link above, or press Ctrl+C and "
+          "run agent-habits setup again for terminal setup.", flush=True)
+
+
 def run(no_open=False):
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         server.host = f"127.0.0.1:{server.server_port}"
@@ -303,7 +345,7 @@ def run(no_open=False):
         print(f"Open this private link on this computer. Ctrl+C stops the app.\n{url}", flush=True)
         session.launch(session.scan)
         if not no_open:
-            webbrowser.open(url)
+            threading.Thread(target=open_browser, args=(url,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

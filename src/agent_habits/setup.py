@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import config, deliver, extract, install, label, model, promote
 from .scrub import looks_injected
-from .store import CONFIG, LABELS, PAIRS, PROJECTS, load_state, read_json, read_jsonl, run_lock, save_state, write_json
+from .store import CONFIG, LABELS, PAIRS, PROJECTS, STATE, load_state, read_json, read_jsonl, run_lock, save_state, write_json
 
 SETUP_CAP = 20  # at most this many habits to review on the first run
 CALL_SECONDS = {"claude": 32, "codex": 85}  # one round of 3 parallel labelling calls, measured 20 Dec 2026
@@ -174,7 +174,10 @@ def run(a) -> None:
                     say("   kept as it was")
         save_state(state)
     else:
-        say("\nNo habits yet: no follow-up came up in 3 or more threads, and no firm rule was found. It keeps watching.")
+        if any(h["status"] == "live" for h in state["habits"].values()):
+            say("\nNo new habits found. Your saved habits are still in My habits.")
+        else:
+            say("\nNo habits yet. Try a longer time range or include more chats.")
 
     from .cli import write_report
     others = [x for x in deliver.detect() if x not in deliver.enabled()]
@@ -187,8 +190,9 @@ def run(a) -> None:
     write_report(state)
     files = deliver.sync(state)
     claude_code = Path(a.settings).parent.is_dir() or bool(shutil.which("claude"))
-    if a.no_hooks or plugin_installed():
-        say("\nHooks: the Claude Code plugin brings its own, so settings.json was left alone.")
+    plugin = plugin_installed()
+    if a.no_hooks or plugin:
+        say("\nClaude Code settings were left unchanged.")
     elif claude_code:
         install.install(Path(a.settings), quiet=True)
     if a.json:
@@ -197,16 +201,21 @@ def run(a) -> None:
                          ensure_ascii=False), flush=True)
         return
     live = sum(h["status"] == "live" for h in state["habits"].values())
-    where = (["every new Claude Code session (session hook, plus the finish check)"] if claude_code else []) + \
-        [f"{f} (read by that agent at every start)" for f in files]
-    say(f"\nDone. {live} habits are live, in:\n" + "".join(f"  - {w}\n" for w in where))
-    if claude_code:
+    hooked = plugin or any(install._ours(g) for g in
+                            read_json(Path(a.settings), {}).get("hooks", {}).get("SessionStart", []))
+    where = (["Claude Code session hook"] if hooked else []) + [str(f) for f in files]
+    say(f"\n{live} habit is live." if live == 1 else f"\n{live} habits are live.")
+    say(f"Saved locally in {STATE}")
+    if live and where:
+        say("Available to new sessions through " + ", ".join(where))
+    if hooked and config.load()["auto_learn_hours"] > 0:
         say(f"Learning carries on by itself: when you open a Claude Code session and the last run is over "
             f"{config.load()['auto_learn_hours']} hours old,\nit reads your new chats in the background. "
             f"A new habit is mentioned once, in the next session.\n")
     else:
         say("To keep learning, run `agent-habits nightly` now and then (it reads only what is new), or add it to cron.\n")
     say(
-        f"  agent-habits list        what agents get\n"
+        f"  agent-habits gui         open My habits to review saved instructions\n"
+        f"  agent-habits list        list habits and their status\n"
         f"  agent-habits why <id>    the evidence\n"
         f"  agent-habits drop <id>   remove one for good")

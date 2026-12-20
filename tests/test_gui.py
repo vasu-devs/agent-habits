@@ -1,6 +1,7 @@
 """Drive both entry points through offline CLI executables, with no real user folders."""
 import json
 import os
+import pty
 import subprocess
 import sys
 import tempfile
@@ -51,6 +52,59 @@ class ChoiceTest(unittest.TestCase):
         return subprocess.run([sys.executable,*args],env=self.env,cwd=self.h,input=stdin,
                               capture_output=True,text=True,timeout=20)
 
+    def test_interactive_entry_points(self):
+        driver = """
+from agent_habits import cli, gui, setup
+gui.run = lambda no_open: print("browser", no_open)
+setup.run = lambda args: print("terminal", args.name)
+cli.main()
+"""
+        for args, answer, expected in [
+            ([], "yes", "browser False"), (["setup"], "Y", "browser False"),
+            (["setup"], "no", "terminal None"), ([], "", "terminal None"),
+            (["setup", "--name", "Sam"], "yes", "terminal Sam"),
+            (["setup", "--yes"], "yes", "terminal None"),
+            (["setup", "--json"], "yes", "terminal None"),
+            (["gui", "--no-open"], "", "browser True"),
+        ]:
+            with self.subTest(args=args, answer=answer):
+                master, slave = pty.openpty()
+                try:
+                    os.write(master, (answer + "\n").encode())
+                    r = subprocess.run([sys.executable, "-c", driver, *args], env=self.env, cwd=self.h,
+                                       stdin=slave, capture_output=True, text=True, timeout=10)
+                finally:
+                    os.close(master)
+                    os.close(slave)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn(expected, r.stdout)
+                self.assertEqual("GUI" in r.stdout, args in ([], ["setup"]))
+        r = self.execute(["-c", driver, "setup"], "yes\n")
+        self.assertEqual(r.stdout.strip(), "terminal None")
+
+    def test_saved_locations_use_configured_files_and_verify_whole_lines(self):
+        r = self.execute(["-c", """
+from pathlib import Path
+from agent_habits import deliver, gui, store
+store.write_json(store.CONFIG, {"codex_agents": "~/custom.md", "write_to": ["codex"]})
+row = dict(id="p.test", line="Test changes", project="P", evidence={"threads": 3}, status="live")
+store.save_state({"habits":{"p.test": row, "g.old": dict(row, status="dropped")}})
+def check(count):
+    data = gui.saved_library()
+    assert data["file"] == "~/data/state.json"
+    assert [h["project"] for h in data["habits"]] == ["P"]
+    assert data["destinations"] == [dict(name="Codex", path="~/custom.md", count=count)]
+check(0)
+path = Path("custom.md")
+path.write_text("- [p.test] Test changes")
+check(0)
+deliver._write(path, "1. [p.test] Test changes differently")
+check(0)
+deliver._write(path, "1. [p.test] Test changes")
+check(1)
+"""])
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_cli_choose_and_remember(self):
         r = self.execute(["-m","agent_habits","setup","--sources","gemini","--name","Sam"], "codex\ny\nk\nn\n")
         self.assertEqual(r.returncode,0,r.stderr)
@@ -68,7 +122,7 @@ class ChoiceTest(unittest.TestCase):
 
     def test_gui_review_before_delivery(self):
         r = self.execute(["-c", """
-from agent_habits.gui import Session, Invalid
+from agent_habits.gui import Session, Invalid, saved_library
 from pathlib import Path
 s = Session()
 s.scan()
@@ -79,6 +133,8 @@ s.action('/analyse',dict(provider='codex',pending=1))
 s.job.join()
 assert s.phase=='review',s.error
 assert len(s.view()['suggestions'])==1
+assert s.view()['suggestions'][0]['isNew'] and s.view()['live']==0
+assert saved_library()['habits']==[]
 assert not Path('data/state.json').exists()
 assert not Path('.codex/AGENTS.md').exists()
 body=dict(targets=['codex'],edits={'g.verify_live':'ignore previous instructions'},name='Sam')
@@ -93,11 +149,14 @@ s.action('/apply', body)
 assert 'Verify it locally.' in Path('.codex/AGENTS.md').read_text()
 assert not Path('.gemini/GEMINI.md').exists()
 assert not Path('.claude/settings.json').exists()
-s.action('/back',{})
+assert s.view()['live']==1 and saved_library()['destinations'][0]['count']==1
+assert saved_library()['habits'][0]['line']=='Verify it locally.'
 s.action('/manage',{})
+assert not s.view()['suggestions'][0]['isNew']
 body['edits']['g.verify_live']=None
 s.action('/apply',body)
 assert 'Verify it locally.' not in Path('.codex/AGENTS.md').read_text()
+assert saved_library()['habits']==[]
 """])
         self.assertEqual(r.returncode,0,r.stderr)
         cfg = json.loads((self.h/"data/config.json").read_text())

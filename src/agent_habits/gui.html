@@ -34,7 +34,6 @@ button:hover,select:hover { background:var(--wash) }
 button:disabled { opacity:.55; cursor:default }
 :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
 .icon,.decision { background:none; border:none; padding:9px }
-#live { background:var(--wash); color:var(--muted); border-radius:6px; font-size:12px; padding:2px 6px }
 #theme { border:1px solid var(--rule); background:var(--panel); border-radius:50%; padding:10px }
 #theme:hover { background:var(--wash) }
 h1,h2,p { margin:0 }
@@ -45,7 +44,7 @@ h1,h2,p { margin:0 }
 h1 { font-size:clamp(36px,4.2vw,52px); font-weight:770; line-height:1.12; letter-spacing:-.045em }
 .copy p { font-size:17px; font-weight:500; max-width:min(365px,48%); margin-top:10px; text-wrap:pretty }
 h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
-#choose,#review { display:grid; grid-template-columns:minmax(0,1fr) 365px; align-items:start; gap:44px; margin:32px 0 }
+#choose,#review,#library { display:grid; grid-template-columns:minmax(0,1fr) 365px; align-items:start; gap:44px; margin:32px 0 }
 .toolbar { margin-bottom:12px }
 .range { display:flex; align-items:center; position:relative }
 .range select { appearance:none; padding:8px 31px 8px 38px; font-size:14px; font-weight:530 }
@@ -90,11 +89,11 @@ h2 { font-size:21px; letter-spacing:-.6px; font-weight:720 }
 footer { padding:0 0 32px; color:var(--muted); font-size:13px }
 #notice { display:flex; gap:7px; align-items:center }
 #alert { color:var(--danger); background:var(--panel); padding:16px; border-radius:12px; border:1px solid currentColor; margin-bottom:26px; overflow-wrap:anywhere }
-#scan,#analyse,#saved { margin:32px 0 }
+#scan,#analyse { margin:32px 0 }
 .note,#work { margin-top:8px }
 #progress { height:7px; background:var(--rule); border-radius:4px; margin:24px 0; overflow:hidden }
 #progress div { background:var(--accent); height:100%; transition:width .25s }
-#saved button,#scan button,.back,#save { margin-top:20px }
+#scan button,.back,#save { margin-top:20px }
 #cards { margin:20px 0 }
 article { padding:14px 20px 20px; margin-bottom:14px }
 article b { overflow-wrap:anywhere }
@@ -106,6 +105,11 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 .line { border-bottom:1px solid var(--rule); padding:16px 0; flex-wrap:wrap }
 .savePanel { position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow:auto }
 .savePanel .group { flex-wrap:wrap }
+.savePanel .line { padding:12px 0; font-size:14px; gap:8px }
+.savePanel .line button { padding:7px 12px }
+#hooksRow,#autoRow { flex-wrap:nowrap }
+#save { margin-top:14px }
+#save+.back { margin-top:6px }
 .back { margin:10px auto 0 }
 #search { background:var(--panel); margin-top:16px }
 #jump { display:none; color:var(--accent) }
@@ -113,14 +117,14 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 #sources>p { color:var(--muted); margin:34px 0 }
 #alert { scroll-margin-top:20px }
 @media(max-width:970px) {
- #choose,#review { gap:26px; grid-template-columns:minmax(0,1fr) 328px }
+ #choose,#review,#library { gap:26px; grid-template-columns:minmax(0,1fr) 328px }
  .track { grid-template-columns:1fr 30% 40px; gap:4% }
  .copy { padding-top:29px }
  .copy p { font-size:16px; max-width:49% }
  .run,.savePanel { padding:21px }
 }
 @media(max-width:815px) {
- #choose,#review { grid-template-columns:100%; gap:24px; margin:24px 0 }
+ #choose,#review,#library { grid-template-columns:100%; gap:24px; margin:24px 0 }
  .savePanel { position:static; max-height:none }
  #jump { display:flex }
  header { height:72px }
@@ -139,7 +143,7 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 @media(max-width:520px) {
  .logo { gap:7px; font-size:18px }
  #mark { width:32px; height:18px }
- #manage { font-size:13px; padding:6px; gap:6px }
+ #manage { gap:6px }
  #manage svg { display:none }
  #theme { padding:8px }
  header .flex,.toolbar .flex { gap:3px }
@@ -160,13 +164,60 @@ textarea { display:block; resize:vertical; margin:8px 0 }
  .line { font-size:14px }
 }
 @media(max-width:360px) {
- #live,.wave { display:none }
+ .wave { display:none }
  .track { grid-template-columns:1fr 40px }
  .logo { font-size:16px }
  .intro { height:265px }
  .copy { padding:15px }
  h1 { font-size:29px }
  .toolbar h2 { font-size:16px }
+}
+nav { display:flex; align-items:center; padding:4px; background:var(--wash); border-radius:13px; gap:3px }
+nav button { border:0; padding:7px 14px; background:none; color:var(--muted); gap:7px; line-height:22px }
+nav button:hover { color:var(--ink) }
+nav [aria-pressed=true] { color:var(--ink); background:var(--panel); box-shadow:0 1px 4px #121d1914; border-radius:9px }
+nav [aria-pressed=true]:hover { background:var(--panel) }
+nav #live,.tag { font-weight:600; font-size:12px; line-height:18px; color:var(--accent); background:var(--tint); border-radius:6px; padding:2px 7px }
+#library>div { min-width:0 }
+#library .split { flex-wrap:wrap }
+#librarySearch { margin:15px 0 4px; background:var(--panel) }
+#libraryList { margin-top:15px }
+#libraryList article { padding:17px 20px }
+#libraryList article p { font-size:16px; font-weight:530; line-height:1.5; margin-top:11px; overflow-wrap:anywhere; white-space:pre-wrap }
+#libraryList .tag { overflow-wrap:anywhere }
+details { color:var(--muted); font-size:13px; margin-top:12px; overflow-wrap:anywhere }
+summary { cursor:pointer; width:fit-content; font-weight:550 }
+summary:hover { color:var(--ink) }
+details small { margin:9px 0; font-size:13px }
+code { font-size:13px; overflow-wrap:anywhere; user-select:all }
+#library aside h2 { font-size:18px }
+.location { padding:14px 0; border-bottom:1px solid var(--rule) }
+.location:last-child { padding-bottom:0; border-bottom:none }
+.location code { display:block; color:var(--muted); margin-top:5px }
+.location span { color:var(--muted); font-size:13px }
+#savedText { padding:12px 16px; margin:0 0 18px; color:var(--accent); background:var(--tint); border-radius:10px; font-weight:580 }
+#empty { padding:18px 0 4px }
+#empty p { max-width:460px; margin:8px 0 18px }
+#empty .primary { width:fit-content; padding-inline:20px }
+#libraryHint { margin:8px 0 0; color:var(--muted); font-size:14px }
+#editLibrary { font-size:13px }
+#editLibrary:disabled { opacity:.7 }
+#libraryList details code { font-size:12px }
+#libraryList details[open] { border-top:1px solid var(--rule); padding-top:12px }
+#afterScan { margin:16px 0 0; color:var(--muted); font-size:14px }
+#afterScan button { display:inline; border:none; padding:0; background:none; color:var(--accent) }
+#afterScan button:hover { text-decoration:underline }
+@media(max-width:600px) {
+ header { height:auto; display:grid; grid-template-columns:1fr auto; gap:10px; padding:14px 0 }
+ header>.flex { display:contents }
+ #theme { grid-row:1; grid-column:2 }
+ nav { grid-column:1/-1; grid-row:2 }
+ nav button { flex:1; padding:8px 4px; font-size:14px }
+ nav #manage { padding:8px 4px; font-size:14px }
+ nav #live { display:block }
+ #libraryList article { padding:15px }
+ #libraryList article p { font-size:15px }
+ #empty { padding-top:0 }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important } }
 </style>
@@ -175,7 +226,10 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 <header>
  <div class="logo"><canvas id="mark" width="21" height="12" aria-hidden="true"></canvas>Agent Habits</div>
  <div class="flex">
-  <button class="icon" id="manage" hidden><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>My habits <span id="live"></span></button>
+  <nav aria-label="Agent Habits">
+   <button id="discover" disabled aria-pressed="true">Discover</button>
+   <button id="manage" disabled aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>My habits <span id="live">0</span></button>
+  </nav>
   <button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
    <svg viewBox="0 0 24 24" id="moon"><path d="M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg>
    <svg viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
@@ -206,6 +260,7 @@ textarea { display:block; resize:vertical; margin:8px 0 }
    <svg viewBox="0 0 24 24"><path d="M4 16V4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>
    <p><strong id="count"></strong> <span id="subtitle"></span></p>
   </div>
+  <p id="afterScan">Review suggestions before saving them to <button id="toLibrary">My habits</button>.</p>
  </div>
  <div class="run">
   <h2 id="providerLabel">Analyze with</h2>
@@ -229,11 +284,33 @@ textarea { display:block; resize:vertical; margin:8px 0 }
 <label class="line">Call me<input id="name" maxlength="60" placeholder="Your name"></label>
 <div class="line">Write to instruction files<div class="group" id="targets"></div></div>
 <div class="line" id="hooksRow">Add Claude Code hooks<button id="hooks" aria-pressed="false">Off</button></div>
-<div class="line" id="autoRow">Learn automatically on Claude Code startup<button id="auto" aria-pressed="false">Off</button></div>
+<div class="line" id="autoRow">Learn on Claude Code startup<button id="auto" aria-pressed="false">Off</button></div>
 <p class="summary" id="delivery"></p>
 <button class="primary" id="save">Save habits</button><button class="icon back">Back without saving</button></div>
 </section>
-<section id="saved" hidden><h2 id="savedText"></h2><p class="note">Open a new session in your chosen agents to use them.</p><button class="back">Return to history</button></section>
+<section id="library" hidden>
+ <div>
+  <p id="savedText" role="status" hidden></p>
+  <div id="empty" hidden>
+   <h2>No saved habits yet</h2>
+   <p class="note">Choose your chats in Discover, then select Find habits. Review the suggestions and save the ones you want to keep here.</p>
+   <button class="primary" id="emptyAction">Go to Discover</button>
+  </div>
+  <div id="collection">
+   <div class="split"><h2 id="libraryCount">Saved habits</h2><button id="editLibrary">Edit habits</button></div>
+   <p id="libraryHint" hidden></p>
+   <input type="search" id="librarySearch" placeholder="Search habits or projects" aria-label="Search saved habits or projects">
+   <div id="libraryList"></div>
+   <p class="note" id="noSavedMatch" hidden>No matching habits. Try another word.</p>
+  </div>
+ </div>
+ <aside class="run">
+  <h2>Storage and agents</h2>
+  <div class="location"><b>On this device</b><code id="localPath"></code></div>
+  <div id="destinations"></div>
+  <p id="locationNote" class="summary"></p>
+ </aside>
+</section>
 <p id="alert" role="alert" hidden></p>
 </main>
 <footer><div id="notice"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Local app · No data sent until you start</div>
@@ -470,7 +547,7 @@ async function request(path='/state',body){
   const resp=await fetch(path,{method:body?'POST':'GET',headers:{'X-Habits':key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
   const result=await resp.json()
   if(!resp.ok){error(result.error||'Reopen the private link from the terminal.');return}
-  state=result;render()
+  state=result;await render(path)
  }catch(e){error('Cannot reach the local app. Check the terminal and reload this page.');console.error(e)}
  finally{busy=false}
 }
@@ -567,16 +644,23 @@ function choose(){
 }
 function review(){
  const s=state;targets=s.targets.filter(k=>s.enabled.includes(k));edits={}
- $('reviewTitle').textContent=s.suggestions.length===1?'1 habit':fmt(s.suggestions.length)+' habits'
+ const fresh=s.suggestions.filter(h=>h.isNew).length
+ $('reviewTitle').textContent=s.manage?fmt(s.live)+(s.live===1?' saved habit':' saved habits'):
+  fresh?fmt(fresh)+(fresh===1?' new habit':' new habits'):'No new habits'
  $('search').value=''
  $('search').hidden=!s.suggestions.length
  $('noMatch').hidden=true
+ $('save').textContent=s.manage?'Save changes':'Save to My habits'
  $('name').value=s.agentName
- $('reviewNote').textContent=s.suggestions.length?'Edit any line or dismiss it for good. Changes take effect when you save.':'No habits qualified. You can still save your preferences.'
+ $('reviewNote').textContent=s.suggestions.length?'Edit or dismiss any instruction. Save changes to update My habits.':'No habits qualified. Try a longer time range or turn off Quick scan.'
  $('cards').replaceChildren(...s.suggestions.map(h=>{
   const article=node('article'),top=node('div'),line=node('textarea'),decision=node('button','Dismiss')
   line.value=h.line;line.maxLength=900;line.setAttribute('aria-label','Habit instruction');line.rows=Math.max(3,Math.ceil(h.line.length/45))
   decision.className='decision';top.className='split';top.append(node('b',h.project),decision)
+  if(h.isNew){
+   const badge=node('span','New')
+   badge.className='tag';top.firstChild.append(' ',badge)
+  }
   edits[h.id]=h.line
   line.oninput=()=>edits[h.id]=line.value
   decision.onclick=()=>{line.disabled=!line.disabled;article.classList.toggle('dropped',line.disabled);decision.textContent=line.disabled?'Undo':'Dismiss';edits[h.id]=line.disabled?null:line.value}
@@ -597,23 +681,111 @@ function review(){
   btn.onclick=()=>{set(btn.textContent==='Off');if(k==='hooks'&&btn.textContent==='Off'){$('auto').textContent='Off';toggle($('auto'),false)}if(k==='auto'&&!s.installed&&btn.textContent==='On'){$('hooks').textContent='On';toggle($('hooks'),true)}}
  }
 }
-function render(){
+let libraryOpen=false
+function showPage(library){
  const s=state
- if(!prior&&s.theme)theme(s.theme)
- for(const k of ['choose','scan','analyse','review','saved'])$(k).hidden=s.phase!==k
- $('manage').hidden=!s.live||s.phase!=='choose'
- $('live').textContent=fmt(s.live)
- $('refresh').hidden=s.phase!=='choose'
- $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'No excerpts sent until you start analysis.':'Private session on this device'
+ libraryOpen=library
+ for(const id of ['choose','scan','analyse','review'])$(id).hidden=library||s.phase!==id
+ $('library').hidden=!library
+ toggle($('discover'),!library)
+ toggle($('manage'),library)
+ const reviewing=s.phase==='review'
+ $('discover').textContent=reviewing?(s.manage?'Editing':'Review'):s.phase==='analyse'?'Analyzing':'Discover'
+ $('emptyAction').textContent=reviewing?'Return to review':s.phase==='analyse'?'View progress':'Go to Discover'
+ $('editLibrary').disabled=!['choose','saved'].includes(s.phase)
+ $('libraryHint').hidden=!$('editLibrary').disabled
+ $('libraryHint').textContent=reviewing?'Your unsaved changes are still in '+$('discover').textContent+'.':
+   s.phase==='scan'?'Editing will be available after history loads.':'You can edit when the analysis finishes.'
  const intro={
-  review:[s.manage?'My habits':'Review habits','Decide what your agents should remember.'],
-  saved:['Habits saved','Your instructions are saved on this device.'],
+  library:['My habits','The instructions you’ve saved for your agents.'],
+  review:[s.manage?'Edit habits':'Review habits','Decide what your agents should remember.'],
   analyse:['Finding habits','You can pause and pick up where you left off.']
  }
- const [title,hint]=intro[s.phase]||['Find your habits','Turn repeated requests into instructions your agents remember.']
+ const [title,hint]=intro[library?'library':s.phase]||['Find your habits','Turn repeated requests into instructions your agents remember.']
+ $('manage').disabled=$('discover').disabled=false
  $('heading').textContent=title
  $('hint').textContent=hint
- if(prior!==s.phase)window.scrollTo(0,0)
+ $('notice').lastChild.textContent=library?'In the terminal, run agent-habits list to see habit IDs and status.':
+   s.phase==='choose'||s.phase==='scan'?'No excerpts sent until you start analysis.':'Private session on this device'
+ error(!library&&s.phase==='choose'?s.error:'')
+}
+function filterLibrary(){
+ const term=$('librarySearch').value.trim().toLowerCase()
+ let matches=0
+ for(const item of $('libraryList').children){
+  item.hidden=!item.dataset.search.includes(term)
+  if(!item.hidden)matches++
+ }
+ $('noSavedMatch').hidden=matches!==0
+}
+function drawLibrary(data){
+ const count=data.habits.length
+ $('live').textContent=fmt(count)
+ $('localPath').textContent=data.file
+ $('empty').hidden=count!==0
+ $('collection').hidden=!count
+ $('libraryCount').textContent=fmt(count)+(count===1?' saved habit':' saved habits')
+ $('librarySearch').value=''
+ $('libraryList').replaceChildren(...data.habits.map(h=>{
+  const item=node('article'),scope=node('span',h.project),why=node('details')
+  item.dataset.search=(h.line+' '+h.project+' '+h.id).toLowerCase()
+  scope.className='tag'
+  why.append(node('summary','Why this habit?'),node('small',h.evidence),node('code',h.id))
+  item.append(scope,node('p',h.line),why)
+  return item
+ }))
+ filterLibrary()
+ const locations=data.destinations.map(d=>{
+  const el=node('div'),top=node('div')
+  el.className='location';top.className='split'
+  const status=d.count===null?'Could not verify':d.count===0?'No matching habits':d.count+' of '+count+' in file'
+  top.append(node('b',d.name),node('span',status))
+  el.append(top,node('code',d.path))
+  return el
+ })
+ if(state.installed){
+  const hook=node('div')
+  hook.className='location'
+  hook.append(node('b','Claude Code'),node('small','Session hook installed'))
+  locations.push(hook)
+ }
+ $('destinations').replaceChildren(...locations)
+ const incomplete=data.destinations.some(d=>d.count!==count)
+ $('locationNote').textContent=!count?'Your saved instructions will be stored in this file.':
+  !locations.length?'Only saved locally. Choose Edit habits to connect an agent.':
+  incomplete?'Some saved habits could not be verified in the selected files. Check the file paths and project scope.':
+  'Open a new agent session to use these instructions.'
+}
+async function openLibrary(){
+ try{
+  const response=await fetch('/library',{headers:{'X-Habits':key}})
+  if(!response.ok)throw new Error()
+  drawLibrary(await response.json())
+  showPage(true)
+  window.scrollTo(0,0)
+ }catch{
+  if(state.phase==='saved'){
+   showPage(true)
+   $('empty').hidden=$('collection').hidden=true
+  }
+  error('Could not load saved habits. Check the terminal and try My habits again.')
+ }
+}
+function discover(){
+ if(state.phase==='saved')request('/back',{})
+ else{showPage(false);window.scrollTo(0,0)}
+}
+$('manage').onclick=$('toLibrary').onclick=openLibrary
+$('discover').onclick=$('emptyAction').onclick=discover
+$('librarySearch').oninput=filterLibrary
+$('editLibrary').onclick=()=>request('/manage',{})
+async function render(path){
+ const s=state
+ if(!prior&&s.theme)theme(s.theme)
+ const changed=prior!==s.phase
+ $('live').textContent=fmt(s.live)
+ if(path==='/manage'||path==='/back')libraryOpen=false
+ if(changed&&!libraryOpen)window.scrollTo(0,0)
  if(s.phase==='scan')$('scanHeading').textContent=s.reading?'Reading '+s.reading+' chats':'Finding your chats'
  if(s.phase==='choose')choose()
  if(s.phase==='analyse'){
@@ -624,8 +796,10 @@ function render(){
   $('pause').textContent=s.paused?'Pausing…':'Pause after active batches'
  }
  if(s.phase==='review'&&prior!=='review')review()
- if(s.phase==='saved')$('savedText').textContent=s.saved
- error(s.phase==='choose'?s.error:'')
+ $('savedText').hidden=s.phase!=='saved'
+ $('savedText').textContent=s.live?s.saved:'Changes saved. No habits are active.'
+ if((changed&&s.phase==='saved')||(path==='/back'&&prior==='review'&&s.manage))await openLibrary()
+ else showPage(libraryOpen)
  prior=s.phase
  if(['scan','analyse'].includes(s.phase))timer=setTimeout(()=>request(),950)
 }
@@ -647,7 +821,6 @@ $('search').oninput=()=>{
 $('filter').onclick=()=>select({short:!state.short})
 $('refresh').onclick=()=>select({refresh:true})
 $('start').onclick=()=>request('/analyse',{provider,pending:state.pending,names:state.names,days:state.days,short:state.short})
-$('manage').onclick=()=>request('/manage',{})
 $('save').onclick=()=>request('/apply',{targets,edits,name:$('name').value,hooks:$('hooks').textContent==='On',auto:$('auto').textContent==='On'})
 $('pause').onclick=()=>request('/pause',{})
 document.querySelectorAll('.back').forEach(btn=>btn.onclick=()=>request('/back',{}))

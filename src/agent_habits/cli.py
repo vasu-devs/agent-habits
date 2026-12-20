@@ -1,6 +1,7 @@
 """agent-habits: learn the follow-ups you keep typing to coding agents, and hand them to every new session.
 
-  agent-habits gui                           open the local setup and review window
+  agent-habits                               choose browser or terminal setup
+  agent-habits gui                           open the local app, including My habits
   agent-habits setup                         first run: read the last month, review each habit found
                                              (keep, dump or reword), then switch the hooks on
   agent-habits install [--codex] [--timer]   add the Claude Code hooks (backs up settings.json first);
@@ -32,7 +33,7 @@ from pathlib import Path
 
 from . import cluster, config, deliver, inject, install, model, setup
 from .deliver import BEGIN, END  # noqa: F401  (older imports)
-from .store import (HOME, LABELS, NOTICE, PAIRS, PROJECTS, load_state, read_json, read_jsonl, run_lock, save_state,
+from .store import (HOME, LABELS, NOTICE, PAIRS, PROJECTS, STATE, load_state, read_json, read_jsonl, run_lock, save_state,
                     write_json)
 
 REPORT = HOME / "report.md"
@@ -48,6 +49,9 @@ def _find(state: dict, hid: str) -> dict:
 def cmd_list(_a) -> None:
     state = load_state()
     rows = sorted(state["habits"].values(), key=lambda h: (h["status"] != "live", h["scope"] != "global", h["id"]))
+    if not rows:
+        print("No saved habits yet. Run `agent-habits setup` to find and review them.")
+    print(f"Habit file: {STATE}", file=sys.stderr)
     for h in rows:
         where = "global" if h["scope"] == "global" else h["project"]
         print(f"{h['id']:<26} {h['status']:<10} {where:<14} {h.get('line') or h.get('unclear', '')}")
@@ -228,7 +232,13 @@ def main(argv=None) -> None:
     p.set_defaults(fn=lambda a: install.uninstall(Path(a.settings)))
     sub.add_parser("inject").set_defaults(fn=lambda a: inject.hook())
     sub.add_parser("stop").set_defaults(fn=lambda a: inject.stop_hook())
-    a = ap.parse_args(argv)
+    # Only the plain interactive entry points offer a choice. Never reinterpret
+    # piped answers or silently drop explicit setup arguments in the browser.
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv in ([], ["setup"]) and sys.stdin.isatty():
+        answer = setup._ask("Open the graphical interface (GUI) in your browser? [y/N] ")
+        argv = ["gui"] if answer.lower() in ("y", "yes") else ["setup"]
+    a = ap.parse_args(argv or ["--help"])
     try:
         a.fn(a)
     except model.ModelError as exc:

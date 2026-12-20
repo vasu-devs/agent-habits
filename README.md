@@ -15,7 +15,32 @@ line every new session starts with, in every agent you use. After that, the agen
 
 ## Local app
 
-Run `python3 bin/agent-habits gui` from this checkout or `agent-habits gui` with 0.4.0 installed.
+The same package includes the terminal and browser interfaces. Run `agent-habits` or
+`agent-habits setup` in a terminal. From a checkout, run `python3 bin/agent-habits`.
+
+```text
+Open the graphical interface (GUI) in your browser? [y/N]
+```
+
+Type **yes** to open the local app. Type **no** or press **Enter** to continue in the terminal.
+Use `agent-habits gui` to go straight to the app. Explicit setup options and piped setup
+answers skip the interface question, including `setup --yes` and `setup --json`.
+
+### Where to find your habits
+
+Open **My habits** at the top of the app, even while the chat history loads. It shows the
+instructions you saved, their project scope and the evidence behind each one. A new suggestion
+stays in **Review** until you select **Save to My habits**. The app then opens the saved list.
+Use **Edit habits** to change instructions or destinations. Changes take effect on save.
+
+**Storage and agents** shows the local file (`~/.claude/agent-habits/state.json` by default,
+or `$HABITS_HOME/state.json`) and checks the generated block in each selected agent file.
+The count reflects matching instructions on disk. Claude Code uses a session hook instead.
+In the terminal, `agent-habits list` shows IDs and status, including inactive entries.
+Run `agent-habits why <id>` for the evidence.
+
+### Running a scan
+
 The app listens on a random loopback port. Keep its private URL to yourself. Use `--no-open` to
 print the URL without opening the browser. Ctrl+C stops the app after current work finishes.
 
@@ -28,7 +53,6 @@ print the URL without opening the browser. Ctrl+C stops the app after current wo
    batches, change logins and resume. The app never switches automatically on failure.
 3. Review the instructions and their evidence. Edit or dismiss any line. Select the destinations,
    then save. Deselecting a previously enabled file removes the generated block on save.
-   **My habits** reopens the saved list without a model call. Search by instruction or project.
    Filtering the list keeps edits to hidden habits. On phones, **Save options** jumps to the
    destination controls. Automatic catch-up is opt-in in the GUI.
 4. The theme follows your system initially. Use the sun or moon to change it.
@@ -119,7 +143,7 @@ claude plugin install agent-habits --marketplace vasu-devs/agent-habits
 
 Then type `/agent-habits:setup` in a session. The plugin runs on the `python3` already on your machine.
 
-### What setup does
+### What terminal setup does
 
 1. Asks what agents should call you (it suggests your git name).
 2. Reads your last 30 days of chats, from every agent it supports that you use. It tells you how many
