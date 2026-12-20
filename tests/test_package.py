@@ -148,7 +148,7 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(agents.read_text(), "# my rules\n")              # not opted in: untouched
         cli(["install", "--codex", "--settings", str(self.settings)], self.home)
         from agent_habits import cli as cli_mod
-        self.assertTrue(json.loads((data / "config.json").read_text())["codex"])
+        self.assertIn("codex", json.loads((data / "config.json").read_text())["write_to"])
         text = agents.read_text()
         self.assertTrue(text.startswith("# my rules\n"))
         self.assertIn(cli_mod.BEGIN, text)                                # written at install, not next nightly

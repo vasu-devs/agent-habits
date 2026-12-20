@@ -21,6 +21,8 @@ UNIT_DIR = Path.home() / ".config/systemd/user"
 def _exe() -> str:
     """The command the hooks run. Prefer the installed script (uv tool, pipx, a venv); run from a source
     checkout, name the source folder, since nothing else would find the package."""
+    if "/archive-v" in sys.prefix and shutil.which("uvx"):  # run through uvx: its environment is a cache entry
+        return "uvx agent-habits"
     beside = Path(sys.executable).parent / "agent-habits"  # a venv install, not activated
     found = shutil.which("agent-habits") or (str(beside) if beside.exists() else None)
     if found and "/plugins/" not in found:  # the plugin's bin/ is on PATH only inside its own sessions
@@ -73,14 +75,14 @@ def install(settings: Path, codex: bool = False, timer: bool = False, quiet: boo
 
     cfg = read_json(CONFIG, {})
     if codex:
-        cfg["codex"] = True
+        cfg["write_to"] = sorted(set(cfg.get("write_to") or []) | {"codex"})
     write_json(CONFIG, {**{k: v for k, v in config.DEFAULTS.items() if k in ("name", "source")}, **cfg})
     print(f"settings: {CONFIG} (set \"name\" to how agents should call you)")
     if codex:
-        from .cli import sync_codex
+        from . import deliver
         from .store import load_state
-        sync_codex(load_state())
-        print(f"habits written to {config.load()['codex_agents']} (if it exists), and kept in sync by nightly")
+        deliver.sync(load_state())
+        print(f"habits written to {deliver.path('codex')} (if Codex is installed), and kept in sync by nightly")
 
     if timer:
         UNIT_DIR.mkdir(parents=True, exist_ok=True)
@@ -107,14 +109,9 @@ def uninstall(settings: Path) -> None:
                 data["hooks"].pop(event, None)
         settings.write_text(json.dumps(data, indent=2) + "\n")
         print(f"hooks removed from {settings}")
-    agents = Path(config.load()["codex_agents"])
-    if agents.exists():
-        from .cli import BEGIN, END
-        text = agents.read_text()
-        if BEGIN in text and END in text:
-            head, rest = text.split(BEGIN, 1)
-            agents.write_text(head.rstrip("\n") + "\n" + rest.split(END, 1)[1].lstrip("\n"))
-            print(f"habit block removed from {agents}")
+    from . import deliver
+    for f in deliver.remove_all():
+        print(f"habit block removed from {f}")
     if (UNIT_DIR / "agent-habits.timer").exists():
         print("timer files removed; if it was running: systemctl --user disable --now agent-habits.timer")
     for name in ("agent-habits.service", "agent-habits.timer"):

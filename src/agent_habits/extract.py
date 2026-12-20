@@ -1,6 +1,7 @@
-"""Pick the chat source from config and store new pairs. Sources: extract_claude (default), extract_t3."""
+"""Read new pairs from every source (each agent's own logs, or a T3 Code database) and store them."""
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 
@@ -8,12 +9,20 @@ from . import config
 from .store import read_jsonl
 
 
-def _source():
-    if config.load()["source"] == "t3":
-        from . import extract_t3 as src
-    else:
-        from . import extract_claude as src
-    return src
+SOURCES = {"claude-code": ("claude_projects", "extract_claude"), "codex": ("codex_sessions", "extract_codex")}
+
+
+def sources() -> list[str]:
+    """The agents whose logs are read: the configured list, or every one whose log folder exists."""
+    cfg = config.load()
+    if cfg["source"] == "t3":
+        return ["t3"]
+    return cfg["sources"] or [n for n, (key, _) in SOURCES.items() if Path(cfg[key]).is_dir()]
+
+
+def _modules():
+    for name in sources():
+        yield importlib.import_module(f".{SOURCES[name][1] if name in SOURCES else 'extract_t3'}", __package__)
 
 
 def add_pairs(out: Path, days: float = 7) -> int:
@@ -22,7 +31,7 @@ def add_pairs(out: Path, days: float = 7) -> int:
     seen = {p["pair_id"] for p in read_jsonl(out)}
     n = 0
     with out.open("a") as fh:
-        for pair in _source().iter_pairs(days, skip=seen):
+        for pair in (x for src in _modules() for x in src.iter_pairs(days, skip=seen)):
             if pair["pair_id"] in seen:
                 continue
             seen.add(pair["pair_id"])
@@ -33,7 +42,8 @@ def add_pairs(out: Path, days: float = 7) -> int:
 
 
 def project_map(pairs_path: Path) -> list[dict]:
-    src = _source()
-    if src.__name__.endswith("extract_t3"):
-        return src.project_map()
-    return src.project_map(read_jsonl(pairs_path))
+    if sources() == ["t3"]:
+        from . import extract_t3
+        return extract_t3.project_map()
+    from .extract_claude import project_map as from_pairs  # same for every file-log source
+    return from_pairs(read_jsonl(pairs_path))

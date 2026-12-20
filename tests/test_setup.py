@@ -140,8 +140,39 @@ class SetupTest(unittest.TestCase):
                             "from agent_habits.cli import main; main(['setup', '--yes'])"],
                            env=env, capture_output=True, text=True, timeout=30)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("needs the `claude` CLI", r.stderr)
+        self.assertIn("install `claude` (Claude Code)\nor `codex`", r.stderr)
         self.assertFalse((self.data / "state.json").exists())
+
+
+class CodexOnlyTest(unittest.TestCase):
+    """A machine with Codex and no Claude Code: setup labels with codex, writes AGENTS.md, touches no Claude files."""
+
+    def test_codex_only_machine(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
+            home = Path(tmp)
+            data, bin_ = home / "habits", home / "bin"
+            for d in (data, bin_, home / ".codex/sessions"):
+                d.mkdir(parents=True)
+            (home / ".codex/AGENTS.md").write_text("# my own Codex rules\nKeep this line.\n")
+            fake = bin_ / "codex"
+            fake.write_text("#!/bin/sh\nexit 1\n")
+            fake.chmod(0o755)
+            (data / "config.json").write_text(json.dumps({"claude_projects": str(home / "no-claude")}))
+            env = {**os.environ, "HOME": str(home), "HABITS_HOME": str(data), "PATH": f"{bin_}:/usr/bin:/bin"}
+            env.pop("CLAUDE_PLUGIN_ROOT", None)
+            if subprocess.run(["sh", "-c", "command -v claude"], env=env, capture_output=True).returncode == 0:
+                self.skipTest("a system-wide claude is on /usr/bin")
+            (home / "driver.py").write_text(DRIVER)
+            r = subprocess.run([sys.executable, str(home / "driver.py"), str(SRC), "setup", "--yes", "--name", "Sam"],
+                               env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("from Codex", r.stdout)
+            agents = (home / ".codex/AGENTS.md").read_text()
+            self.assertTrue(agents.startswith("# my own Codex rules\nKeep this line.\n"))
+            self.assertIn("agent-habits:begin", agents)
+            self.assertIn("line for g.verify_live", agents)
+            self.assertFalse((home / ".claude").exists(), "no Claude Code here: no settings, no hooks")
+            self.assertIn("agent-habits nightly", r.stdout)
 
 
 class CatchUpTest(unittest.TestCase):

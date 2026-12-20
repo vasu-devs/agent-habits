@@ -5,12 +5,9 @@ from __future__ import annotations
 
 import collections
 import json
-import os
-import subprocess
 from pathlib import Path
 
-from . import config
-from .label import WORKDIR
+from . import config, model
 from .store import read_jsonl
 
 MIN_LOCAL = 3
@@ -149,11 +146,8 @@ def word(items: list[dict], live: dict[str, str] | None = None) -> dict[str, str
     `live` ({id: line}) lets it spot a rule that repeats a habit agents already get."""
     if not items:
         return {}
-    WORKDIR.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run(
-        ["claude", "-p", "Write the line for each habit:\n" + json.dumps({"habits": items, "live": live or {}}, ensure_ascii=False),
-         "--model", config.load()["model"], "--output-format", "json", "--json-schema", json.dumps(WORD_SCHEMA),
-         "--system-prompt", WORD_SYSTEM.format(name=config.name(), owner=config.possessive()), "--setting-sources", "", "--strict-mcp-config", "--tools", "",
-         "--no-session-persistence"], cwd=WORKDIR, capture_output=True, text=True, timeout=600,
-        env={**os.environ, "AGENT_HABITS_LABELLING": "1"})
-    return {x["id"]: x["line"] for x in json.loads(r.stdout)["structured_output"]["lines"]}
+    out = model.ask("Write the line for each habit:\n" + json.dumps({"habits": items, "live": live or {}}, ensure_ascii=False),
+                    WORD_SYSTEM.format(name=config.name(), owner=config.possessive()), WORD_SCHEMA)
+    if not out:
+        raise RuntimeError("wording call failed")  # promote records nothing on a failed night; it retries next run
+    return {x["id"]: x["line"] for x in out["lines"]}

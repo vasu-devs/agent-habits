@@ -2,8 +2,18 @@
 
 You finish a task with a coding agent, and then you type the same follow-up you typed yesterday:
 "did you actually run it?", "show me a screenshot", "commit it", "keep going". agent-habits reads your
-past Claude Code sessions, finds the follow-ups you keep repeating, and turns each one into a line every
-new session starts with. After that, the agent does it without being asked.
+past sessions with Claude Code and Codex, finds the follow-ups you keep repeating, and turns each one into a
+line every new session starts with, in every agent you use. After that, the agent does it without being asked.
+
+| agent | its chats are read | it gets your habits |
+|---|---|---|
+| Claude Code | yes | yes, through a session hook, plus the finish check |
+| Codex | yes | yes, in `~/.codex/AGENTS.md` |
+| Gemini CLI | not yet | yes, in `~/.gemini/GEMINI.md` |
+| OpenCode | not yet | yes, in `~/.config/opencode/AGENTS.md` |
+
+Labelling runs on whichever of `claude` or `codex` you have, on your own account. Nothing is installed for
+good unless you want it: `uvx agent-habits setup` fetches it, runs it, and the hooks call it the same way.
 
 It also adds a finish check. When an agent that changed files tries to end its turn, the check sends it
 back once with your finish steps in order (test, show, commit and so on).
@@ -11,10 +21,11 @@ back once with your finish steps in order (test, show, commit and so on).
 ## How it works
 
 1. **Pairs.** For every message you typed, it records what the agent did since your previous message:
-   files edited, commands run, the end of its reply. This uses your local transcripts in
-   `~/.claude/projects`. Your first message in a session is a new task, so it never counts as a
-   follow-up.
-2. **Labels.** `claude -p` reads the pairs in batches of 25. For each message it decides whether you
+   files edited, commands run, the end of its reply. This uses the logs your agents already keep on your
+   machine: `~/.claude/projects` (Claude Code) and `~/.codex/sessions` (Codex). Codex's headless runs and
+   sub-agent sessions are skipped, since nobody typed them. Your first message in a session is a new task,
+   so it never counts as a follow-up.
+2. **Labels.** `claude -p` (or `codex exec`) reads the pairs in batches of 25. For each message it decides whether you
    asked for something the agent could have done unasked, and which kind (`verify_live`,
    `visual_proof`, `commit`, `keep_going`, `draft_reply` and about a dozen more). You can add your own
    kinds in `config.json`.
@@ -39,7 +50,8 @@ back once with your finish steps in order (test, show, commit and so on).
    - A Claude Code `SessionStart` hook puts the live habits at the top of every session.
    - A `Stop` hook runs the finish check. It sends an agent back at most once per turn, and only when the
      turn changed files or made a commit.
-   - Codex can get the same lines in a marked block of `~/.codex/AGENTS.md`. This is opt-in.
+   - Other agents get the same lines in a marked block of their own instructions file, which they read at
+     every start. Setup offers each agent it finds; the rest of the file is left as it was.
 
 Here is what a session starts with (example):
 
@@ -57,17 +69,17 @@ Outward actions (push, open a PR, deploy, send a message) are never learned. Tho
 
 ## Install
 
-You need Python 3.10+, git, and the `claude` CLI, logged in. Labelling runs on your own Claude account.
-
-**From a terminal** (Claude Code, and Codex if you want it):
+You need Python 3.10+ and `claude` (Claude Code) or `codex` (Codex CLI), logged in.
 
 ```sh
-uv tool install agent-habits && agent-habits setup
+uvx agent-habits setup
 ```
 
-With pipx instead: `pipx install agent-habits && agent-habits setup`.
+That is the whole install: [uv](https://docs.astral.sh/uv/) fetches it and runs it, and the hooks it adds run
+it the same way. If you'd rather keep a copy: `uv tool install agent-habits` or `pipx install agent-habits`,
+then `agent-habits setup`.
 
-**As a Claude Code plugin** (no settings file is touched):
+**Claude Code users can also take the plugin** (no settings file is touched):
 
 ```sh
 claude plugin install agent-habits --marketplace vasu-devs/agent-habits
@@ -78,9 +90,9 @@ Then type `/agent-habits:setup` in a session. The plugin runs on the `python3` a
 ### What setup does
 
 1. Asks what agents should call you (it suggests your git name).
-2. Reads your last 30 days of Claude Code chats. It tells you how many messages it found, what goes to
-   Claude and roughly how long that takes, then asks before sending anything. A month of about 2,000
-   messages took 15 minutes in testing.
+2. Reads your last 30 days of chats, from every agent it supports that you use. It tells you how many
+   messages it found, what goes to the model and roughly how long that takes, then asks before sending
+   anything. A month of about 2,000 messages took 15 minutes with `claude`; `codex` is about 2.5 times slower.
 3. Shows every habit it found, each with your own words as evidence. You keep it, dump it (it never comes
    back), or reword it. The 2-a-day limit doesn't apply here, because you review everything at once.
    ```
@@ -88,19 +100,20 @@ Then type `/agent-habits:setup` in a session. The plugin runs on the `python3` a
       asked in 9 threads: "did you actually run it?" · "test it for real"
       keep / dump / edit / all [k]
    ```
-4. Switches the hooks on. From the next session, agents start with your habits.
+4. Offers to write the habits into the instruction files of the other agents it finds (Codex, Gemini CLI,
+   OpenCode), and switches the Claude Code hooks on if you use Claude Code. From the next session, agents
+   start with your habits.
 
-After that there is nothing to schedule. When you open a session and the last run is more than 3 hours old,
+After that there is nothing to schedule if you use Claude Code. When you open a session and the last run is more than 3 hours old,
 the session hook starts a catch-up run in the background, which reads only the chats that are new. A habit
 learned this way is mentioned once, in the next session, and `agent-habits drop <id>` undoes it. To change
-the interval, set `auto_learn_hours` in `config.json`; 0 turns it off.
+the interval, set `auto_learn_hours` in `config.json`; 0 turns it off. Without Claude Code, run
+`agent-habits nightly` now and then (from cron, say); it reads only what is new.
 
 Options:
-- `agent-habits install --codex` writes the habits into `~/.codex/AGENTS.md` too. Setup offers this when it
-  finds `~/.codex`.
 - `agent-habits install --timer` adds an hourly systemd user timer (Linux), if you would rather learn on a
   clock than at session start.
-- `agent-habits uninstall` removes the hooks, the Codex block and the timer files. Your data stays in
+- `agent-habits uninstall` removes the hooks, the blocks in other agents' files and the timer files. Your data stays in
   `~/.claude/agent-habits` until you delete it. For the plugin, use `claude plugin uninstall agent-habits`.
 
 ## Commands
@@ -142,12 +155,15 @@ All settings live in `~/.claude/agent-habits/config.json` (or `$HABITS_HOME/conf
 | key | default | |
 |---|---|---|
 | `name` | `"the developer"` | how habit lines and hooks refer to you |
+| `sources` | `[]` | agents whose chats are read, `["claude-code", "codex"]`; empty means every one installed |
+| `write_to` | `[]` | agents whose instruction file gets your habits: `"codex"`, `"gemini"`, `"opencode"` (setup fills this) |
+| `model_cli` | `"auto"` | `"claude"` or `"codex"` for labelling; auto takes the first one installed |
+| `codex_model` | `""` | model for `codex exec` (empty: Codex's default) |
 | `source` | `"claude-code"` | `"t3"` reads a [T3 Code](https://github.com/pingdotgg/t3code) database instead |
 | `auto_learn_hours` | `3` | start a background catch-up run at session start when the last run is older; `0` is off |
 | `model` | `"sonnet"` | model alias for `claude -p` |
 | `categories` | `{}` | your own kinds of ask: `{"name": "one-line definition"}` |
 | `drop_categories` | `[]` | built-in kinds to switch off |
-| `codex` | `false` | keep the `~/.codex/AGENTS.md` block in sync |
 
 ## What it does not claim
 
@@ -156,7 +172,9 @@ All settings live in `~/.claude/agent-habits/config.json` (or `$HABITS_HOME/conf
 - **Agents can ignore the finish check.** When it sends one back, the agent sometimes only lists what it
   did instead of doing the missing step. Each time the check fires, a row goes into `data/stops.jsonl`,
   so you can see how often it helped.
-- **Codex has no finish check yet.** Codex only gets the `AGENTS.md` block.
+- **The finish check is Claude Code only for now.** Other agents get the habits, including the finish steps
+  as a written list, but nothing sends them back at the end of a turn.
+- **Gemini CLI and OpenCode chats are not read yet.** Their agents get your habits; their logs don't teach it.
 
 ## Tests
 

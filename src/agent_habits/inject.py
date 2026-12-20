@@ -96,7 +96,7 @@ def habits_for(cwd: str, state: dict | None = None) -> tuple[list[dict], dict | 
     proj = project_for(cwd)
     live = [h for h in state["habits"].values()
             if h["status"] == "live" and h.get("line") and not looks_injected(h["line"])]
-    rank = lambda h: -(h["evidence"]["threads"] + h["evidence"]["corrections"])
+    rank = lambda h: -(h["evidence"].get("threads", 0) + h["evidence"].get("corrections", 0))
     glob = sorted([h for h in live if h["scope"] == "global"], key=rank)[:MAX_GLOBAL]
     local = sorted([h for h in live if h["scope"] == "local" and proj and h["project_id"] == proj["project_id"]],
                    key=rank)[:MAX_LOCAL]
@@ -134,7 +134,7 @@ def all_projects_block(state: dict | None = None) -> str:
     state = state or load_state()
     live = [h for h in state["habits"].values()
             if h["status"] == "live" and h.get("line") and not looks_injected(h["line"])]
-    rank = lambda h: -(h["evidence"]["threads"] + h["evidence"]["corrections"])
+    rank = lambda h: -(h["evidence"].get("threads", 0) + h["evidence"].get("corrections", 0))
     glob = sorted([h for h in live if h["scope"] == "global"], key=rank)[:MAX_GLOBAL]
     if not live:
         return ""

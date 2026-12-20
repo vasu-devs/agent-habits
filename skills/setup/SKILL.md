@@ -5,9 +5,9 @@ description: First run of agent-habits. Reads the user's last month of Claude Co
 
 # agent-habits setup
 
-1. Tell the user in one or two lines what happens next: it reads their last 30 days of Claude Code chats on this
-   machine, sends short excerpts (their message and the end of the agent's reply before it) to Claude through
-   their own login, and takes a few minutes. Anything that looks like a key or password is left out first.
+1. Tell the user in one or two lines what happens next: it reads their last 30 days of Claude Code and Codex chats on
+   this machine, sends short excerpts (their message and the end of the agent's reply before it) to the model
+   through their own login, and takes a few minutes. Anything that looks like a key or password is left out first.
 
 2. Run this with the Bash tool, in the background, and wait for it to finish (it can take longer than ten minutes
    for a busy month). Progress comes first; the result is the last line of the output, one JSON object:

@@ -17,12 +17,13 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from . import config, extract, install, label, promote
+from . import config, deliver, extract, install, label, model, promote
 from .scrub import looks_injected
 from .store import CONFIG, LABELS, PAIRS, PROJECTS, load_state, read_json, read_jsonl, run_lock, save_state, write_json
 
 SETUP_CAP = 20  # at most this many habits to review on the first run
-CALL_SECONDS = 32  # one round of 3 parallel labelling calls (25 messages each): 85 calls took 15 min on 20 Dec 2026
+CALL_SECONDS = {"claude": 32, "codex": 85}  # one round of 3 parallel labelling calls, measured 20 Dec 2026
+AGENT_NAMES = {"claude-code": "Claude Code", "codex": "Codex", "t3": "T3 Code"}
 
 
 def _ask(prompt: str, default: str = "") -> str:
@@ -68,11 +69,14 @@ def _evidence(h: dict) -> str:
 
 def run(a) -> None:
     say = (lambda *x: print(*x, file=sys.stderr, flush=True)) if a.json else (lambda *x: print(*x, flush=True))
-    if not shutil.which("claude"):
-        sys.exit("agent-habits needs the `claude` CLI, logged in (https://claude.com/claude-code).")
+    if not model.cli():
+        sys.exit("agent-habits reads your chats with a coding agent you already use: install `claude` (Claude Code)\n"
+                 "or `codex` (Codex CLI) and log in, then run this again.")
     cfg = config.load()
-    if cfg["source"] == "claude-code" and not Path(cfg["claude_projects"]).is_dir():
-        sys.exit(f"No Claude Code chats found in {cfg['claude_projects']}. Use Claude Code for a while, then run this again.")
+    srcs = extract.sources()
+    if not srcs:
+        sys.exit("No chats found: Claude Code keeps them in ~/.claude/projects and Codex in ~/.codex/sessions.\n"
+                 "Use one of them for a while, then run this again.")
 
     saved = read_json(CONFIG, {})
     name = a.name or saved.get("name")
@@ -85,17 +89,17 @@ def run(a) -> None:
         if not mine:
             sys.exit("Another agent-habits run is reading chats right now. Try again in a few minutes.")
         started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        say(f"Reading your last {a.days} days of chats...")
+        say(f"Reading your last {a.days} days of chats from {' and '.join(AGENT_NAMES.get(x, x) for x in srcs)}...")
         new_pairs = extract.add_pairs(PAIRS, days=a.days)
         write_json(PROJECTS, extract.project_map(PAIRS))
         pairs = read_jsonl(PAIRS)
         done = {l["pair_id"] for l in read_jsonl(LABELS)}
         todo = sum(p["pair_id"] not in done for p in pairs)
         calls = math.ceil(todo / label.BATCH)
-        minutes = max(1, round(math.ceil(calls / 3) * CALL_SECONDS / 60))
+        minutes = max(1, round(math.ceil(calls / 3) * CALL_SECONDS[model.cli()] / 60))
         say(f"Found {len(pairs)} of your messages in {len({p['thread'] for p in pairs})} threads.")
         if todo:
-            say(f"Next, Claude reads them through your own `claude` login: short excerpts (your message and the end of\n"
+            say(f"Next, {model.cli()} reads them through your own login: short excerpts (your message and the end of\n"
                 f"the agent's reply before it), {calls} calls, about {minutes} min. Anything that looked like a key or\n"
                 f"password was already left out, and nothing else leaves this machine.")
             if not (a.yes or a.json) and _ask("Go ahead? [Y/n] ", "y").lower().startswith("n"):
@@ -136,15 +140,18 @@ def run(a) -> None:
     else:
         say("\nNo habits yet: no follow-up came up in 3 or more threads, and no firm rule was found. It keeps watching.")
 
-    from .cli import sync_codex, write_report
-    if not (a.json or a.yes or saved.get("codex")) and Path(cfg["codex_agents"]).parent.is_dir():
-        if _ask("\nYou also use Codex. Write the same habits into ~/.codex/AGENTS.md? [y/N] ", "n").lower().startswith("y"):
-            write_json(CONFIG, {**read_json(CONFIG, {}), "codex": True})
+    from .cli import write_report
+    others = [x for x in deliver.detect() if x not in deliver.enabled()]
+    if others and not a.json:
+        listed = ", ".join(f"{deliver.NAMES[x]} ({deliver.TARGETS[x][1]})" for x in others)
+        if a.yes or not _ask(f"\nAlso give these habits to {listed}? [Y/n] ", "y").lower().startswith("n"):
+            write_json(CONFIG, {**read_json(CONFIG, {}), "write_to": deliver.enabled() + others})
     write_report(state)
-    sync_codex(state)
+    files = deliver.sync(state)
+    claude_code = Path(a.settings).parent.is_dir() or bool(shutil.which("claude"))
     if a.no_hooks or plugin_installed():
         say("\nHooks: the Claude Code plugin brings its own, so settings.json was left alone.")
-    else:
+    elif claude_code:
         install.install(Path(a.settings), quiet=True)
     if a.json:
         print(json.dumps({"habits": [{"id": hid, "line": state["habits"][hid]["line"],
@@ -152,10 +159,16 @@ def run(a) -> None:
                          ensure_ascii=False), flush=True)
         return
     live = sum(h["status"] == "live" for h in state["habits"].values())
-    say(f"\nDone. {live} habits are live: every new Claude Code session starts with them, and the finish check is on.\n"
-        f"Learning carries on by itself: when you open a session and the last run is over "
-        f"{config.load().get('auto_learn_hours', 3)} hours old,\nit reads your new chats in the background. "
-        f"A new habit is mentioned once, in the next session.\n\n"
+    where = (["every new Claude Code session (session hook, plus the finish check)"] if claude_code else []) + \
+        [f"{f} (read by that agent at every start)" for f in files]
+    say(f"\nDone. {live} habits are live, in:\n" + "".join(f"  - {w}\n" for w in where))
+    if claude_code:
+        say(f"Learning carries on by itself: when you open a Claude Code session and the last run is over "
+            f"{config.load()['auto_learn_hours']} hours old,\nit reads your new chats in the background. "
+            f"A new habit is mentioned once, in the next session.\n")
+    else:
+        say("To keep learning, run `agent-habits nightly` now and then (it reads only what is new), or add it to cron.\n")
+    say(
         f"  agent-habits list        what agents get\n"
         f"  agent-habits why <id>    the evidence\n"
         f"  agent-habits drop <id>   remove one for good")

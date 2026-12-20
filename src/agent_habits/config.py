@@ -1,7 +1,11 @@
 """User settings, in <HABITS_HOME>/config.json. Everything personal lives here, not in the code.
 
   name              who the agents work for, as it appears in prompts and habit lines ("the developer")
-  source            where chats are read from: "claude-code" (~/.claude/projects transcripts) or "t3"
+  source            "t3" reads a T3 Code database instead of the agents' own logs
+  sources           agents whose logs are read: ["claude-code", "codex"]; empty = every one installed
+  codex_sessions    Codex's session logs folder
+  model_cli         which CLI labels chats: "claude", "codex" or "auto" (the first one installed)
+  codex_model       model for codex exec (empty: Codex's default)
   claude_projects   the Claude Code transcripts folder
   t3_db             the T3 Code database, read-only (source "t3")
   model             model alias passed to `claude -p` for labelling and wording
@@ -22,6 +26,10 @@ DEFAULTS = {
     "source": "claude-code",
     "claude_projects": "~/.claude/projects",
     "t3_db": "~/.t3/userdata/statev2.sqlite",
+    "codex_sessions": "~/.codex/sessions",
+    "sources": [],
+    "model_cli": "auto",
+    "codex_model": "",
     "model": "sonnet",
     "categories": {},
     "drop_categories": [],
@@ -33,7 +41,7 @@ DEFAULTS = {
 
 def load() -> dict:
     cfg = {**DEFAULTS, **read_json(CONFIG, {})}
-    for key in ("claude_projects", "t3_db", "codex_agents"):
+    for key in ("claude_projects", "t3_db", "codex_agents", "codex_sessions"):
         cfg[key] = os.path.expanduser(cfg[key])
     return cfg
 

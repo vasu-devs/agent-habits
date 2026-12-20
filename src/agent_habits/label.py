@@ -1,20 +1,16 @@
 """Label pairs with a model: is the developer's message a follow-up ask for something the agent could have
-done unasked, and if so which kind; and does it state a standing rule, how firmly, and is the rule sound. Runs `claude -p` with no user settings, hooks, MCP or tools.
+done unasked, and if so which kind; and does it state a standing rule, how firmly, and is the rule sound. Calls go through model.ask (claude or codex).
 Resumable: pairs already in the labels file are skipped.
 """
 from __future__ import annotations
 
 import json
-import os
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import config
-from .store import HOME
+from . import config, model
 
-WORKDIR = HOME / "run"  # an empty folder for `claude -p`, so no project instructions are picked up
 BATCH = 25
 
 # Things an agent could do unasked, at a moment it can recognise. Outward actions (push, PR, deploy, send)
@@ -144,22 +140,14 @@ def _record(p: dict) -> dict:
 
 
 def _call(batch: list[dict]) -> list[dict]:
-    WORKDIR.mkdir(parents=True, exist_ok=True)
     payload = "\n".join(json.dumps(_record(p), ensure_ascii=False) for p in batch)
-    cmd = ["claude", "-p", "Label these records, one JSON object per line:\n" + payload,
-           "--model", config.load()["model"], "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
-           "--system-prompt", system_prompt(), "--setting-sources", "", "--strict-mcp-config", "--tools", "",
-           "--no-session-persistence"]
     for attempt in range(2):
-        r = subprocess.run(cmd, cwd=WORKDIR, capture_output=True, text=True, timeout=600,
-                           env={**os.environ, "AGENT_HABITS_LABELLING": "1"})  # plugin hooks still load under -p
+        out = model.ask("Label these records, one JSON object per line:\n" + payload, system_prompt(), SCHEMA)
         try:
-            out = json.loads(r.stdout)
-            labels = out["structured_output"]["labels"]
             ids = {p["pair_id"] for p in batch}
-            return [l for l in labels if l["pair_id"] in ids]
-        except (ValueError, KeyError, TypeError):
-            print(f"label: batch failed (attempt {attempt + 1}), code={r.returncode}", file=sys.stderr)
+            return [l for l in out["labels"] if l["pair_id"] in ids]
+        except (KeyError, TypeError):
+            print(f"label: batch failed (attempt {attempt + 1})", file=sys.stderr)
     return []
 
 
