@@ -4,7 +4,7 @@
   source            "t3" reads a T3 Code database instead of the agents' own logs
   sources           agents whose logs are read: ["claude-code", "codex"]; empty = every one installed
   codex_sessions    Codex's session logs folder
-  model_cli         which CLI labels chats: "claude", "codex" or "auto" (the first one installed)
+  model_cli         which CLI labels chats: "claude", "codex" or "auto" (setup prompts when both are installed)
   codex_model       model for codex exec (empty: Codex's default)
   claude_projects   the Claude Code transcripts folder
   t3_db             the T3 Code database, read-only (source "t3")
@@ -27,6 +27,9 @@ DEFAULTS = {
     "claude_projects": "~/.claude/projects",
     "t3_db": "~/.t3/userdata/statev2.sqlite",
     "codex_sessions": "~/.codex/sessions",
+    "gemini_tmp": "~/.gemini/tmp",
+    "openclaw_agents": os.path.join(os.getenv("OPENCLAW_STATE_DIR", "~/.openclaw"), "agents"),
+    "opencode_db": os.path.join(os.getenv("XDG_DATA_HOME", "~/.local/share"), "opencode/opencode.db"),
     "sources": [],
     "model_cli": "auto",
     "codex_model": "",
@@ -41,7 +44,7 @@ DEFAULTS = {
 
 def load() -> dict:
     cfg = {**DEFAULTS, **read_json(CONFIG, {})}
-    for key in ("claude_projects", "t3_db", "codex_agents", "codex_sessions"):
+    for key in ("claude_projects", "t3_db", "codex_agents", "codex_sessions", "gemini_tmp", "opencode_db", "openclaw_agents"):
         cfg[key] = os.path.expanduser(cfg[key])
     return cfg
 

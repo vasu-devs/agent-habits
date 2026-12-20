@@ -153,7 +153,8 @@ def _call(batch: list[dict]) -> list[dict]:
     return rows
 
 
-def label_file(pairs_path: Path, labels_path: Path, workers: int = 3, limit: int | None = None) -> int:
+def label_file(pairs_path: Path, labels_path: Path, workers: int = 3, limit: int | None = None,
+               progress=None, cancelled=None) -> int:
     done = set()
     if labels_path.exists():
         with labels_path.open() as fh:
@@ -188,8 +189,12 @@ def label_file(pairs_path: Path, labels_path: Path, workers: int = 3, limit: int
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 fh.flush()
                 n += len(labels)
+                if progress:
+                    progress(n)
                 print(f"label: batch {i}/{len(batches)} -> {len(labels)} labels", file=sys.stderr)
             # Drain in-flight successes even after a failure, so the next run can skip them.
+            if cancelled and cancelled():
+                failure = failure or "Paused."
             while not failure and sent < len(batches) and len(pending) < workers:
                 pending[pool.submit(_call, batches[sent])] = sent + 1
                 sent += 1

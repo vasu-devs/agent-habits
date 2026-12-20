@@ -84,7 +84,7 @@ def iter_pairs(days: float = 45, conn: sqlite3.Connection | None = None, skip: s
             if not has_secret(own):
                 yield {"pair_id": msg_id, "thread": thread, "project_id": thread_project.get(thread),
                        "project": projects.get(thread_project.get(thread), "?"), "prev_run": None,
-                       "provider": provider, "at": at[:19] + "Z", "features": {}, "agent_tail": "",
+                       "source": "t3", "provider": provider, "at": at[:19] + "Z", "features": {}, "agent_tail": "",
                        "ask": scrub(own[:ASK_CHARS]), "first": True}
             continue
         features, agent_text = _features(conn, prev[0])
@@ -98,7 +98,7 @@ def iter_pairs(days: float = 45, conn: sqlite3.Connection | None = None, skip: s
             "project_id": thread_project.get(thread),
             "project": projects.get(thread_project.get(thread), "?"),
             "prev_run": prev[0],
-            "provider": provider,
+            "source": "t3", "provider": provider,
             "at": at[:19] + "Z",
             "features": features,
             "agent_tail": scrub(agent_text[-AGENT_TAIL_CHARS:]),

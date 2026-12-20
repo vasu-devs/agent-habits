@@ -1,19 +1,21 @@
 ---
 name: setup
-description: First run of agent-habits. Reads the user's last month of Claude Code chats, finds the follow-ups they keep repeating, and lets them keep or dump each habit found. Use when the user runs /agent-habits:setup or asks to set up agent-habits.
+description: First run of agent-habits. Reads the user's last month of supported local chats, finds the follow-ups they keep repeating, and lets them keep or dump each habit found. Use when the user runs /agent-habits:setup or asks to set up agent-habits.
 ---
 
 # agent-habits setup
 
-1. Tell the user in one or two lines what happens next: it reads their last 30 days of Claude Code and Codex chats on
+1. Tell the user in one or two lines what happens next: it reads their last 30 days of supported chats (Claude Code, Codex, Gemini CLI, OpenCode and OpenClaw) on
    this machine, sends short excerpts (their message and the end of the agent's reply before it) to the model
    through their own login, and takes a few minutes. Anything that looks like a key or password is left out first.
 
-2. Run this with the Bash tool, in the background, and wait for it to finish (it can take longer than ten minutes
+2. Ask which installed CLI to use for analysis and future learning (Codex or Claude). Wait for
+   the choice before sending any excerpts. Set MODEL to the chosen lowercase executable name,
+   either codex or claude, directly in the command below. Run this with the Bash tool, in the background, and wait for it to finish (it can take longer than ten minutes
    for a busy month). Progress comes first; the result is the last line of the output, one JSON object:
 
    ```
-   python3 "${CLAUDE_PLUGIN_ROOT}/bin/agent-habits" setup --json --no-hooks
+   python3 "${CLAUDE_PLUGIN_ROOT}/bin/agent-habits" setup --model-cli MODEL --json --no-hooks
    ```
 
    The result looks like `{"habits": [{"id": "g.verify_live", "line": "...", "evidence": "asked in 9 threads: ..."}]}`.

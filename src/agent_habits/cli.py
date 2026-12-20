@@ -1,5 +1,6 @@
 """agent-habits: learn the follow-ups you keep typing to coding agents, and hand them to every new session.
 
+  agent-habits gui                           open the local setup and review window
   agent-habits setup                         first run: read the last month, review each habit found
                                              (keep, dump or reword), then switch the hooks on
   agent-habits install [--codex] [--timer]   add the Claude Code hooks (backs up settings.json first);
@@ -116,9 +117,10 @@ def _nightly(a) -> None:
         days = min(7, gap + 1 / 24)
     new_pairs = extract.add_pairs(PAIRS, days=days)
     write_json(PROJECTS, extract.project_map(PAIRS))
-    labeled = label.label_file(PAIRS, LABELS)
+    window = extract.window(PAIRS, extract.sources(), 30, config.load().get("shortlist", False))
+    labeled = label.label_file(window, LABELS)
     state = load_state()
-    changes = promote.promote(state)
+    changes = promote.promote(state, pairs_path=window)
     state["last_nightly"] = {"at": started, "new_pairs": new_pairs, "labeled": labeled, "changes": changes}
     save_state(state)
     write_report(state)
@@ -193,7 +195,15 @@ def main(argv=None) -> None:
     p.add_argument("id")
     p.add_argument("line")
     p.set_defaults(fn=cmd_reword)
+    p = sub.add_parser("gui", help="open the local setup and review window")
+    p.add_argument("--no-open", action="store_true", help="print the private address without opening a browser")
+    def launch(args):
+        from . import gui
+        gui.run(args.no_open)
+    p.set_defaults(fn=launch)
     p = sub.add_parser("setup")
+    p.add_argument("--model-cli", choices=model.CLIS, help="login for this scan and future learning")
+    p.add_argument("--sources", nargs="+", choices=list(setup.AGENT_NAMES), help="chat sources to include")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--name")
     p.add_argument("--yes", action="store_true", help="keep every habit found, ask nothing, write no other agent's file")

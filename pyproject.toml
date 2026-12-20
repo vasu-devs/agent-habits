@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-habits"
-version = "0.3.1"
+version = "0.4.0"
 description = "Learns the follow-ups you keep typing to coding agents and hands them to every new session."
 readme = "README.md"
 license = "Apache-2.0"
@@ -24,3 +24,6 @@ agent-habits = "agent_habits.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+agent_habits = ["gui.html"]

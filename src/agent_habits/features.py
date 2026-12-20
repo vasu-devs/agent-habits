@@ -10,7 +10,7 @@ DOC_EXT = re.compile(r"\.(md|mdx|txt)$", re.I)
 TEST_CMD = re.compile(r"\b(vitest|pytest|jest|playwright test|cargo test|go test|npm (run )?test|pnpm (run )?test|bun test)\b")
 VISUAL_TOOLS = re.compile(r"html_render|html_preview|preview_snapshot|take_screenshot|device_screenshot|view_image|screenshot", re.I)
 SCREENSHOT_CMD = re.compile(r"\b(grim|scrot|screenshot|import -window|playwright.*screenshot)\b", re.I)
-DONE_WORDS = re.compile(r"\b(done|fixed|ready|shipped|deployed|merged|complete[d]?|works now|all set)\b", re.I)
+DONE_WORDS = re.compile(r"\b(done|finished|fixed|ready|shipped|deployed|merged|complete[d]?|works now|all set)\b", re.I)
 PASTE_BLOCK = re.compile(r"<pasted_content[^>]*>.*?</pasted_content[^>]*>"
                          r"|(?:\[Terminal:[^\]\n]*\]\s*)?<t3_context[^>]*>.*?</t3_context>", re.S)
 

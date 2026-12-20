@@ -2,21 +2,47 @@
 
 You finish a task with a coding agent, and then you type the same follow-up you typed yesterday:
 "did you actually run it?", "show me a screenshot", "commit it", "keep going". agent-habits reads your
-past sessions with Claude Code and Codex, finds the follow-ups you keep repeating, and turns each one into a
+local chat histories, finds the follow-ups you keep repeating, and turns each one into a
 line every new session starts with, in every agent you use. After that, the agent does it without being asked.
 
 | agent | its chats are read | it gets your habits |
 |---|---|---|
 | Claude Code | yes | yes, through a session hook, plus the finish check |
 | Codex | yes | yes, in `~/.codex/AGENTS.md` |
-| Gemini CLI | not yet | yes, in `~/.gemini/GEMINI.md` |
-| OpenCode | not yet | yes, in `~/.config/opencode/AGENTS.md` |
+| Gemini CLI | JSON and JSONL | yes, in `~/.gemini/GEMINI.md` |
+| OpenCode | SQLite | yes, in `~/.config/opencode/AGENTS.md` |
+| OpenClaw | SQLite or legacy JSONL | yes, in the default `~/.openclaw/workspace/AGENTS.md` |
 
-Labelling runs on whichever of `claude` or `codex` you have, on your own account. Nothing is installed for
-good unless you want it: `uvx agent-habits setup` fetches it, runs it, and the hooks call it the same way.
+## Local app
 
-It also adds a finish check. When an agent that changed files tries to end its turn, the check sends it
-back once with your finish steps in order (test, show, commit and so on).
+Run `python3 bin/agent-habits gui` from this checkout or `agent-habits gui` with 0.4.0 installed.
+The app listens on a random loopback port. Keep its private URL to yourself. Use `--no-open` to
+print the URL without opening the browser. Ctrl+C stops the app after current work finishes.
+
+1. The app reads supported local history into a private cache. Choose which sources to include
+   in analysis and a window of 7, 30, 90 or 365 days. The chart shows the selection.
+   **Shortlist** filters for common English phrases locally. It can miss unexpected habits.
+2. Pick Codex or Claude independently of those sources. Check the pending count and estimated
+   time before starting. Labels from completed batches are reused. You can pause after active
+   batches, change logins and resume. The app never switches automatically on failure.
+3. Review the instructions and their evidence. Edit or dismiss any line. Select the destinations,
+   then save. Deselecting a previously enabled file removes the generated block on save.
+   My habits reopens the saved list without a model call. Automatic catch-up is opt-in in the GUI.
+4. The theme follows your system initially. Use the sun or moon to change it.
+
+### Local history formats
+
+- Gemini CLI uses `~/.gemini/tmp/*/chats/session-*.json` or `.jsonl`. The reader handles
+  [Gemini conversation records](https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/services/chatRecordingTypes.ts)
+  and skips marked subagents. Set `gemini_tmp` to override the root.
+- OpenCode uses `$XDG_DATA_HOME/opencode/opencode.db`, normally `~/.local/share/opencode/opencode.db`.
+  Set `opencode_db` to override it. The reader skips child sessions and synthetic text.
+- OpenClaw uses [per-agent storage](https://docs.openclaw.ai/reference/session-management-compaction/store)
+  under `~/.openclaw/agents` or `$OPENCLAW_STATE_DIR/agents`. Set `openclaw_agents` to override it.
+  The reader uses transcript events in `agent/openclaw-agent.sqlite` and falls back to
+  `sessions/*.jsonl` when that database is absent. Compressed events need Python 3.14+
+  with zstd support or the system `zstd` command. Cold archives are excluded.
+  Check whose messages an account contains before selecting shared histories.
 
 ## How it works
 
@@ -69,15 +95,18 @@ Outward actions (push, open a PR, deploy, send a message) are never learned. Tho
 
 ## Install
 
-You need Python 3.10+ and `claude` (Claude Code) or `codex` (Codex CLI), logged in.
+Use Python 3.10+ on a POSIX system and `claude` (Claude Code) or `codex` (Codex CLI), logged in.
 
 ```sh
-uvx agent-habits setup
+agent-habits setup
+# Or choose explicitly, even if both model CLIs are installed
+agent-habits setup --model-cli codex --sources claude-code codex gemini opencode openclaw
 ```
 
-That is the whole install: [uv](https://docs.astral.sh/uv/) fetches it and runs it, and the hooks it adds run
-it the same way. If you'd rather keep a copy: `uv tool install agent-habits` or `pipx install agent-habits`,
-then `agent-habits setup`.
+For a local build, run `uv build` followed by
+`uv tool install dist/agent_habits-0.4.0-py3-none-any.whl`. Interactive setup asks which CLI to use when
+both are available. For `--yes` or `--json`, pass `--model-cli` explicitly if there is no saved choice
+and both CLIs are installed. The choice also applies to subsequent background runs.
 
 **Claude Code users can also take the plugin** (no settings file is touched):
 
@@ -101,7 +130,7 @@ Then type `/agent-habits:setup` in a session. The plugin runs on the `python3` a
       keep / dump / edit / all [k]
    ```
 4. Offers to write the habits into the instruction files of the other agents it finds (Codex, Gemini CLI,
-   OpenCode), and switches the Claude Code hooks on if you use Claude Code. From the next session, agents
+   OpenCode and OpenClaw), and switches the Claude Code hooks on if you use Claude Code. From the next session, agents
    start with your habits.
 
 After that there is nothing to schedule if you use Claude Code. When you open a session and the last run is more than 3 hours old,
@@ -114,7 +143,7 @@ the interval, set `auto_learn_hours` in `config.json`; 0 turns it off. Without C
 
 The first batch runs alone. A failed model call or an incomplete response stops the run with an
 error before setup installs hooks or updates agent instructions. Check the selected CLI's login
-and usage allowance, then run `uvx agent-habits setup` again. Completed batches stay on disk.
+and usage allowance, then run `agent-habits setup` again. Completed batches stay on disk.
 Only messages without labels need labelling. Setup never switches providers in response to an error.
 
 Version 0.3.0 could report success after every batch failed. If the log showed only
@@ -149,6 +178,7 @@ or `branch:<name>`, as a line in `~/.claude/agent-habits/off-paths.txt`.
 ## Privacy
 
 - **Chat excerpts go to the selected provider.** Labelling uses your `claude` or `codex` login.
+  The model receives activity flags. A wording call can include previously labelled quotes, rules and live instructions.
   Each excerpt includes your message (up to 700 characters) and the end of the agent's reply
   before it. Before anything is stored or sent:
   - a pair is dropped if either side looks like it holds a key, token or password;
@@ -169,7 +199,7 @@ All settings live in `~/.claude/agent-habits/config.json` (or `$HABITS_HOME/conf
 | `name` | `"the developer"` | how habit lines and hooks refer to you |
 | `sources` | `[]` | agents whose chats are read, `["claude-code", "codex"]`; empty means every one installed |
 | `write_to` | `[]` | agents whose instruction file gets your habits: `"codex"`, `"gemini"`, `"opencode"` (setup fills this) |
-| `model_cli` | `"auto"` | `"claude"` or `"codex"` for labelling; auto takes the first one installed |
+| `model_cli` | `"auto"` | `"claude"` or `"codex"` for labelling; auto asks when both are installed |
 | `codex_model` | `""` | model for `codex exec` (empty: Codex's default) |
 | `source` | `"claude-code"` | `"t3"` reads a [T3 Code](https://github.com/pingdotgg/t3code) database instead |
 | `auto_learn_hours` | `3` | start a background catch-up run at session start when the last run is older; `0` is off |
@@ -186,7 +216,7 @@ All settings live in `~/.claude/agent-habits/config.json` (or `$HABITS_HOME/conf
   so you can see how often it helped.
 - **The finish check is Claude Code only for now.** Other agents get the habits, including the finish steps
   as a written list, but nothing sends them back at the end of a turn.
-- **Gemini CLI and OpenCode chats are not read yet.** Their agents get your habits; their logs don't teach it.
+- **Saved and delivered counts may differ.** Sessions receive up to 12 global habits and 10 per project.
 
 ## Tests
 

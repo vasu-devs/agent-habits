@@ -1,5 +1,5 @@
 """The one place a model is called: labelling and wording go through `ask`, on whichever coding-agent CLI the
-developer already has and is logged in to. Config "model_cli": "claude", "codex", or "auto" (claude first).
+developer already has and is logged in to. Config "model_cli": "claude", "codex", or "auto" (prompt during setup).
 
 Each call runs with no user settings, hooks, tools or saved session, so it never touches their projects and
 never shows up later as a chat to learn from.
@@ -19,7 +19,12 @@ from .store import HOME
 
 WORKDIR = HOME / "run"  # an empty folder, so no project instructions are picked up
 QUIET_ENV = {"AGENT_HABITS_LABELLING": "1"}  # our hooks stay silent inside these runs (plugin hooks load under -p)
-CLIS = ("claude", "codex")
+CLIS = ("codex", "claude")
+active = None  # GUI runs one analysis at a time, including worker threads
+
+
+def available():
+    return [c for c in CLIS if shutil.which(c)]
 
 
 class ModelError(RuntimeError):
@@ -56,10 +61,11 @@ def _run(cmd: list[str], timeout: int, **kwargs) -> subprocess.CompletedProcess:
 
 def cli() -> str | None:
     """The model CLI to use, or None if none is installed."""
-    want = config.load().get("model_cli", "auto")
+    want = active or config.load().get("model_cli", "auto")
     if want in CLIS:
         return want if shutil.which(want) else None
-    return next((c for c in CLIS if shutil.which(c)), None)
+    found = available()
+    return found[0] if len(found) == 1 and want == "auto" else None
 
 
 def _strict(schema: dict) -> dict:
@@ -111,7 +117,7 @@ def ask(prompt: str, system: str, schema: dict, timeout: int = 600) -> dict:
             except (OSError, ValueError):
                 result = None
     else:
-        raise ModelError("No configured model CLI found. Check model_cli and PATH.")
+        raise ModelError("Choose an installed model with setup --model-cli codex or setup --model-cli claude.")
     if not isinstance(result, dict):
         raise _failure(which, r)
     return result

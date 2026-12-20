@@ -58,7 +58,7 @@ class SetupTest(unittest.TestCase):
         self.data.mkdir()
         (self.data / "config.json").write_text(json.dumps({"claude_projects": str(self.home / "chats")}))
         self.env = {**os.environ, "HOME": str(self.home), "HABITS_HOME": str(self.data),
-                    "PATH": f"{bin_}:{os.environ['PATH']}"}
+                    "PATH": f"{bin_}:/usr/bin:/bin"}
         self.env.pop("AGENT_HABITS_LABELLING", None)
         self.env.pop("CLAUDE_PLUGIN_ROOT", None)
 
@@ -77,7 +77,7 @@ class SetupTest(unittest.TestCase):
     def test_review_keeps_dumps_rewords_and_installs(self):
         settings = self.home / ".claude/settings.json"
         # name, then: dump the 1st habit, reword the 2nd, keep the rest with Enter
-        r = self.setup_run(["--settings", str(settings)], "Sam\nd\ne\nAlways show the diff.\n\n\n")
+        r = self.setup_run(["--settings", str(settings)], "Sam\ny\nd\ne\nAlways show the diff.\n\n\n")
         self.assertEqual(r.returncode, 0, r.stderr)
         st = self.state()
         added = st["last_nightly"]["changes"]["added"]
@@ -99,7 +99,7 @@ class SetupTest(unittest.TestCase):
             "line": "old", "status": "live", "created": "2026-01-01", "since": "2026-01-01T00:00:00",
             "evidence": {"threads": 3}}}}
         (self.data / "state.json").write_text(json.dumps(st))
-        r = self.setup_run(["--name", "Sam", "--no-hooks"], "d\nd\nd\nd\nd\n")
+        r = self.setup_run(["--name", "Sam", "--no-hooks"], "y\nd\nd\nd\nd\nd\n")
         self.assertEqual(r.returncode, 0, r.stderr)
         st = self.state()
         self.assertEqual(st["habits"]["g.verify_live"]["status"], "dropped")
@@ -169,7 +169,7 @@ class CodexOnlyTest(unittest.TestCase):
             r = run(["--yes"])  # a script: keeps every habit, writes no other agent's file
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertNotIn("agent-habits:begin", (home / ".codex/AGENTS.md").read_text())
-            r = run([], "y\n")  # a person (habits already kept by the run above): yes to Codex
+            r = run([], "y\ny\n")  # a person (habits already kept by the run above): yes to Codex
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("from Codex", r.stdout)
             agents = (home / ".codex/AGENTS.md").read_text()

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Habits</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#171820;--muted:#616574;--line:#e3e5ed;--soft:#f2f3f7;--blue:#2d4bff;--lime:#c6ff2e;--accent:var(--blue);--on:#fff;--danger:#ac2d3c;--mono:"Adwaita Mono",ui-monospace,monospace}
+:root[data-theme=dark]{color-scheme:dark;--paper:#303237;--ink:#fbfbfe;--muted:#c3c6d0;--line:#50535b;--soft:#41434a;--accent:var(--lime);--on:#171820;--danger:#ffb4bf}
+*{box-sizing:border-box}html{scrollbar-width:none}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Adwaita Sans","Helvetica Neue",sans-serif}
+[hidden]{display:none!important}h1,h2,p{margin:0}button,input,textarea{appearance:none;font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 14px}
+button{font-size:14px;line-height:1.35;font-weight:650;cursor:pointer}button:hover:enabled{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,main,footer{max-width:1200px;margin:auto;width:90%}
+header,.flex,.line,footer,.logo,.group,.legend,.split{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line,footer,.split{justify-content:space-between}
+header{height:90px;border-bottom:1px solid var(--line)}.logo{font-weight:800;font-size:23px;letter-spacing:-1px}
+.logo svg{width:30px;height:30px;stroke-width:3.4;color:var(--accent)}
+.icon{border:0;display:flex;align-items:center;gap:8px;padding:9px}.icon:hover{background:var(--soft)}
+#theme{border-radius:50%;background:var(--soft);padding:11px}html[data-theme=dark] #moon,html:not([data-theme=dark]) #sun{display:none}
+main{margin:clamp(40px,9vh,110px) auto;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(40px,6vw,95px);align-items:start}
+small,.note,footer{font-size:14px;color:var(--muted)}.mono{font:13px/1.5 var(--mono)}
+.chart{background:var(--blue);color:white;border-radius:24px;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:8px}
+.chart .mono{color:var(--lime);font-weight:600}.chart h1{font-size:clamp(60px,6.8vw,100px);letter-spacing:-.065em;line-height:1.02;font-weight:850;margin-top:18px}
+#subtitle{font-size:18px;letter-spacing:-.4px}#bars{display:flex;height:160px;align-items:flex-end;gap:1%;margin:36px 0 4px}
+#bars div{flex:1;display:flex;flex-direction:column-reverse;height:100%;gap:1px;justify-content:flex-start}
+#bars i{border-radius:3px 3px 0 0}#bars div:hover{opacity:.7}
+#dates{font:13px var(--mono);color:#e0e6ff;border-top:1px solid #ffffff55;padding-top:10px}
+.legend{gap:12px 19px;margin-top:18px;font-size:14px}.legend span{display:flex;align-items:center;gap:7px}
+.legend i{display:block;width:11px;height:11px;border-radius:3px}
+h2{font-size:clamp(30px,3vw,42px);line-height:1.15;letter-spacing:-1.7px;margin-bottom:9px}
+.line{padding:19px 0;border-bottom:1px solid var(--line);font-weight:650;font-size:15px}
+.group{gap:6px}.group button{padding:8px 13px}.summary{margin:20px 0;color:var(--muted);font-size:14px}.primary{display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;min-height:52px;width:100%;border-radius:12px}
+#alert{color:var(--danger);margin:18px 0;font-size:15px}
+footer{padding:20px 0 34px;border-top:1px solid var(--line);font-size:13px}
+#notice{display:flex;align-items:center;gap:7px}
+#progress{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:24px 0}#progress div{height:100%;background:var(--accent)}
+#review{min-width:0}#cards{margin-top:18px}article{padding:18px 0;border-top:1px solid var(--line)}article .split{margin-bottom:10px}
+textarea,input{display:block;width:100%;background:var(--soft);resize:vertical}textarea{line-height:1.45;font-weight:600;min-height:95px}
+article small{display:block;margin-top:9px;overflow-wrap:anywhere}article button{font-size:13px;padding:6px 12px}
+article.dropped textarea{opacity:.5;text-decoration:line-through}article.dropped .decision{color:var(--danger)}
+#review .primary{margin-top:20px}#review #name{max-width:215px}#review .line{font-size:14px}
+#left{position:sticky;top:32px}#scan button,#saved button{margin-top:20px}
+@media(max-width:920px){main{grid-template-columns:1fr;gap:34px;margin:30px auto}main,header,footer{max-width:610px}#left{position:static}#bars{height:96px;margin-top:18px}.chart h1{margin-top:8px}header{height:74px}.chart{border-radius:19px}.line{padding:15px 0}}
+@media(max-width:540px){.logo{font-size:19px;gap:6px}.logo svg{width:24px}.chart{padding:20px}.chart h1{font-size:53px}.group{width:100%}.group button{flex:1;white-space:nowrap;padding:8px 10px}.line{gap:8px}.legend{margin-top:10px;gap:8px 13px;font-size:13px}#manage{padding:6px;font-size:13px}#subtitle{font-size:16px}#bars{height:75px}.flex{gap:5px}#review #name{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 22V11M11 22V4M18 22V9M25 22V16"/></svg>Agent Habits</div>
+<div class="flex">
+<button class="icon" id="manage" hidden>My habits</button>
+<button class="icon" id="theme" aria-label="Toggle light and dark mode" title="Change theme">
+<svg viewBox="0 0 24 24" id="moon"><path d="M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg>
+<svg viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+</button></div>
+</header>
+<main>
+<section id="left">
+<div class="chart">
+<div class="split mono"><span id="period">CHAT HISTORY</span><span id="mode"></span></div>
+<h1 id="count">…</h1>
+<p id="subtitle">Reading local history</p>
+<div id="bars" role="img" aria-label="Messages by date"></div>
+<div class="split" id="dates"></div><div class="legend" id="legend"></div>
+</div>
+</section>
+<div>
+<section id="scan"><h2 id="scanHeading">Finding your chats</h2><p class="note">Reading local records. Nothing is being sent to a model.</p></section>
+<section id="choose" hidden>
+<h2>Find your habits</h2>
+<p class="note">Turn repeated requests into instructions for your agents.</p>
+<div class="line">Chat history<div id="sources" class="group"></div></div>
+<div class="line">Look back<div id="days" class="group"></div></div>
+<div class="line">Analyse<div id="filter" class="group"></div></div>
+<div class="line">Use my login with<div id="models" class="group"></div></div>
+<p id="cost" class="summary"></p>
+<button id="start" class="primary"><span id="cta">Find habits</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+<section id="analyse" hidden><h2 id="status">Looking for patterns</h2><p id="work"></p>
+<div id="progress"><div></div></div><button id="pause">Pause after active batches</button></section>
+<section id="review" hidden>
+<h2>Review your habits</h2><p class="note" id="reviewNote"></p>
+<div id="cards"></div>
+<label class="line">Call me<input id="name" maxlength="60" placeholder="Your name"></label>
+<div class="line">Write to instruction files<div class="group" id="targets"></div></div>
+<div class="line" id="hooksRow">Add Claude Code hooks<button id="hooks" aria-pressed="false">Off</button></div>
+<div class="line" id="autoRow">Learn automatically on Claude Code startup<button id="auto" aria-pressed="false">Off</button></div>
+<p class="summary" id="delivery"></p>
+<button class="primary" id="save">Save habits</button><button class="icon back">Back without saving</button>
+</section>
+<section id="saved" hidden><h2 id="savedText"></h2><p class="note">Open a new session in your chosen agents to use them.</p><button class="back">Return to history</button></section>
+<p id="alert" role="alert" hidden></p>
+</div>
+</main>
+<footer><div id="notice"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Local app · No data sent until you start</div>
+<button id="refresh" class="icon"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>Refresh history</button></footer>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US')
+const key=location.hash.slice(1)||sessionStorage.getItem('key')||''
+sessionStorage.setItem('key',key)
+history.replaceState(null,'',location.pathname)
+let state,provider='',busy=false,timer,prior='',targets=[],edits={},mode='light'
+function theme(t){mode=t;document.documentElement.dataset.theme=t}
+theme(localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))
+$('theme').onclick=()=>{theme(mode==='dark'?'light':'dark');localStorage.setItem('theme',mode);request('/theme',{theme:mode})}
+function node(tag,text){const el=document.createElement(tag);if(text!=null)el.textContent=text;return el}
+function toggle(el,on){el.setAttribute('aria-pressed',String(on))}
+function button(text,pressed,click){
+ const b=node('button',text);toggle(b,pressed);b.onclick=click;return b
+}
+function error(msg){$('alert').textContent=msg||'';$('alert').hidden=!msg}
+async function request(path='/state',body){
+ if(busy)return
+ busy=true;clearTimeout(timer)
+ try{
+  const resp=await fetch(path,{method:body?'POST':'GET',headers:{'X-Habits':key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+  const result=await resp.json()
+  if(!resp.ok){error(result.error||'Reopen the private link from the terminal.');return}
+  state=result;render()
+ }catch(e){error('Cannot reach the local app. Check the terminal and reload this page.');console.error(e)}
+ finally{busy=false}
+}
+function select(opts){request('/select',{names:state.names,short:state.short,days:state.days,...opts})}
+function chart(){
+ const s=state
+ if(!s.graph)return
+ $('count').textContent=fmt(s.messages)
+ $('subtitle').textContent=(s.short?'shortlisted messages':'messages')+' across '+fmt(s.threads)+' chats'
+ $('period').textContent='LAST '+s.days+' DAYS'
+ $('mode').textContent=s.short?'SHORTLIST':'ALL MESSAGES'
+ const colors={'claude-code':'white',codex:'var(--lime)',opencode:'#ffcc92',openclaw:'#ffaaba',gemini:'#99ebff',t3:'white'}
+ const step=Math.ceil(s.days/32), series=Object.entries(s.graph).map(([k,data])=>[k,Array.from({length:Math.ceil(data.length/step)},(_,i)=>data.slice(i*step,i*step+step).reduce((a,b)=>a+b,0))])
+ const peaks=(series[0]?.[1]||[]).map((_,i)=>series.reduce((n,x)=>n+x[1][i],0))
+ const high=Math.max(...peaks,1)
+ const date=n=>new Date((s.start-n*86400)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+ $('bars').replaceChildren(...peaks.map((n,i)=>{
+  const bar=node('div');bar.title=date(s.days-i*step)+' · '+n+' messages'
+  for(const [k,vs] of series){if(!vs[i])continue;const part=node('i');part.style.background=colors[k];part.style.height=Math.max(1,vs[i]/high*100)+'%';bar.append(part)}
+  return bar
+ }))
+ $('dates').replaceChildren(node('span',date(s.days)),node('span',date(0)))
+ $('legend').replaceChildren(...series.map(([k,values])=>{
+  const el=node('span',s.titles[k]+' '+fmt(values.reduce((a,b)=>a+b,0)));const sw=node('i');sw.style.background=colors[k];el.prepend(sw);return el
+ }))
+}
+function switches(id,keys,active,click){
+ $(id).replaceChildren(...keys.map(k=>button(state.titles[k]||k,active.includes(k),()=>click(k))))
+}
+function flip(list,k){return list.includes(k)?list.filter(x=>x!==k):[...list,k]}
+function choose(){
+ const s=state
+ if(!s.providers.includes(provider))provider=s.providers.includes(s.provider)?s.provider:s.providers[0]
+ switches('sources',s.sources,s.names,k=>select({names:flip(s.names,k)}))
+ if(!s.sources.length)$('sources').textContent='No supported chats detected'
+ $('days').replaceChildren(...[7,30,90,365].map(n=>button(n===365?'1 year':n+' days',s.days===n,()=>select({days:n}))))
+ $('filter').replaceChildren(button('All messages',!s.short,()=>select({short:false})),button('Shortlist',s.short,()=>select({short:true})))
+ $('models').replaceChildren(...s.providers.map(k=>button(k==='codex'?'Codex':'Claude',k===provider,()=>{provider=k;choose()})))
+ const who=provider==='codex'?'Codex':'Claude'
+ $('start').disabled=!provider||!s.messages
+ $('cta').textContent=provider?'Find habits with '+who:'Connect a model'
+ const rounds=s.batches?1+Math.ceil((s.batches-1)/3):0
+ $('cost').textContent=!provider?'Install Codex or Claude Code and sign in to analyse chats.':!s.messages?'Select a source with messages or widen the date range.':
+  (s.short?'English phrase matching may miss subtle requests. ':'')+who+' will receive '+fmt(s.pending)+' message excerpts with prior reply snippets and activity, in '+s.batches+' batches'+(rounds?' (~'+Math.max(1,Math.round(rounds*(provider==='codex'?85:32)/60))+' min)':'')+'. One extra call may use saved evidence to write habits.'
+}
+function review(){
+ const s=state;targets=s.targets.filter(k=>s.enabled.includes(k));edits={}
+ $('name').value=s.agentName
+ $('reviewNote').textContent=s.suggestions.length?'Edit any line or dismiss it for good. Changes take effect when you save.':'No habits qualified. You can still save your preferences.'
+ $('cards').replaceChildren(...s.suggestions.map(h=>{
+  const article=node('article'),top=node('div'),line=node('textarea'),decision=node('button','Dismiss')
+  line.value=h.line;line.maxLength=900;line.setAttribute('aria-label','Habit instruction');line.rows=Math.max(3,Math.ceil(h.line.length/45))
+  decision.className='decision';top.className='split';top.append(node('b',h.project),decision)
+  edits[h.id]=h.line
+  line.oninput=()=>edits[h.id]=line.value
+  decision.onclick=()=>{line.disabled=!line.disabled;article.classList.toggle('dropped',line.disabled);decision.textContent=line.disabled?'Undo':'Dismiss';edits[h.id]=line.disabled?null:line.value}
+  article.append(top,line,node('small',h.evidence));return article
+ }))
+ function targetList(){
+  switches('targets',s.targets,targets,k=>{targets=flip(targets,k);targetList()})
+  if(!s.targets.length)$('targets').textContent='No instruction folders detected'
+  $('delivery').textContent=(targets.length?'Updates '+targets.map(k=>s.files[k]).join(', ')+'. ':'Saves locally. ')+(s.enabled.some(k=>!targets.includes(k))?'Unselected files will lose the generated block. ':'')+'Existing Claude hooks stay installed.'
+ }
+ targetList()
+ $('hooksRow').hidden=!s.claude||s.installed
+ $('autoRow').hidden=s.manage||!s.claude
+ for(const k of ['hooks','auto']){
+  const btn=$(k)
+  function set(on){toggle(btn,on);btn.textContent=on?'On':'Off'}
+  set(false)
+  btn.onclick=()=>{set(btn.textContent==='Off');if(k==='hooks'&&btn.textContent==='Off'){$('auto').textContent='Off';toggle($('auto'),false)}if(k==='auto'&&!s.installed&&btn.textContent==='On'){$('hooks').textContent='On';toggle($('hooks'),true)}}
+ }
+}
+function render(){
+ const s=state
+ if(!prior&&s.theme)theme(s.theme)
+ for(const k of ['choose','scan','analyse','review','saved'])$(k).hidden=s.phase!==k
+ $('manage').hidden=!s.live||s.phase!=='choose'
+ $('manage').textContent='My habits ('+s.live+')'
+ $('refresh').hidden=s.phase!=='choose'
+ $('notice').lastChild.textContent=s.phase==='choose'||s.phase==='scan'?'Local app · Review before sending':'Local app · Private session'
+ error(s.error)
+ chart()
+ if(s.phase==='scan')$('scanHeading').textContent=s.reading?'Reading '+s.reading+' chats':'Finding your chats'
+ if(s.phase==='choose')choose()
+ if(s.phase==='analyse'){
+  $('work').textContent=fmt(s.progress)+' of '+fmt(s.pending)+' new labels saved'
+  $('status').textContent=s.progress===s.pending?'Writing habits':'Looking for patterns'
+  $('progress').firstElementChild.style.width=(s.pending?100*s.progress/s.pending:100)+'%'
+  $('pause').disabled=s.paused||s.progress===s.pending
+  $('pause').textContent=s.paused?'Pausing…':'Pause after active batches'
+ }
+ if(s.phase==='review'&&prior!=='review')review()
+ if(s.phase==='saved')$('savedText').textContent=s.saved
+ prior=s.phase
+ if(['scan','analyse'].includes(s.phase))timer=setTimeout(()=>request(),950)
+}
+$('refresh').onclick=()=>select({refresh:true})
+$('start').onclick=()=>request('/analyse',{provider,pending:state.pending,names:state.names,days:state.days,short:state.short})
+$('manage').onclick=()=>request('/manage',{})
+$('save').onclick=()=>request('/apply',{targets,edits,name:$('name').value,hooks:$('hooks').textContent==='On',auto:$('auto').textContent==='On'})
+$('pause').onclick=()=>request('/pause',{})
+document.querySelectorAll('.back').forEach(btn=>btn.onclick=()=>request('/back',{}))
+request()
+</script>
+</body></html>

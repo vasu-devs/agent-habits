@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import date
 
 ENTRY = Path(__file__).resolve().parents[1] / "bin/agent-habits"
 FAKE = r'''
@@ -47,6 +48,7 @@ class FailureTest(unittest.TestCase):
         self.state = self.data / "state.json"
         self.labels = self.data / "data/labels.jsonl"
         self.calls = self.home / "calls"
+        (self.data / "config.json").write_text(json.dumps({"model_cli": "claude"}))
         for name in ("claude", "codex"):
             path = self.home / name
             path.write_text("#!" + sys.executable + "\n" + FAKE)
@@ -54,7 +56,7 @@ class FailureTest(unittest.TestCase):
         with (self.data / "data/pairs.jsonl").open("w") as pairs:
             for i in range(100):
                 print(json.dumps(dict(pair_id=str(i), features={}, ask="x", agent_tail="",
-                                      project_id="/app", project="app", thread="t", at="2026-01-01T12:00:00Z")),
+                                      project_id="/app", project="app", thread="t", at=date.today().isoformat()+"T00:00:00Z")),
                       file=pairs)
 
     def invoke(self, mode, *args):

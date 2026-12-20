@@ -23,7 +23,25 @@ from .store import CONFIG, LABELS, PAIRS, PROJECTS, load_state, read_json, read_
 
 SETUP_CAP = 20  # at most this many habits to review on the first run
 CALL_SECONDS = {"claude": 32, "codex": 85}  # one round of 3 parallel labelling calls, measured 20 Dec 2026
-AGENT_NAMES = {"claude-code": "Claude Code", "codex": "Codex", "t3": "T3 Code"}
+AGENT_NAMES = {"claude-code": "Claude Code", **deliver.NAMES, "t3": "T3 Code"}
+
+
+def choose_model(a):
+    choices = model.available()
+    if a.model_cli:
+        if a.model_cli not in choices:
+            sys.exit(f"{a.model_cli} is unavailable. Check your PATH and login.")
+        return a.model_cli
+    if not choices:
+        return None
+    saved = config.load()["model_cli"]
+    if not (a.yes or a.json) and (len(choices) > 1 or saved not in ("auto", *choices)):
+        default = saved if saved in choices else choices[0]
+        answer = _ask(f"Who should analyse the chats? {' / '.join(choices)} [{default}] ", default).lower()
+        if answer not in choices:
+            sys.exit("Choose an installed model CLI. Nothing was sent.")
+        return answer
+    return model.cli()
 
 
 def _ask(prompt: str, default: str = "") -> str:
@@ -69,13 +87,15 @@ def _evidence(h: dict) -> str:
 
 def run(a) -> None:
     say = (lambda *x: print(*x, file=sys.stderr, flush=True)) if a.json else (lambda *x: print(*x, flush=True))
-    if not model.cli():
+    selected = choose_model(a)
+    if not model.available():
         sys.exit("agent-habits reads your chats with a coding agent you already use: install `claude` (Claude Code)\n"
                  "or `codex` (Codex CLI) and log in, then run this again.")
-    cfg = config.load()
-    srcs = extract.sources()
+    srcs = a.sources or extract.sources()
+    if "t3" in srcs and len(srcs) > 1:
+        sys.exit("Choose T3 on its own to avoid duplicate messages.")
     if not srcs:
-        sys.exit("No chats found: Claude Code keeps them in ~/.claude/projects and Codex in ~/.codex/sessions.\n"
+        sys.exit("No supported local chat history found.\n"
                  "Use one of them for a while, then run this again.")
 
     saved = read_json(CONFIG, {})
@@ -83,35 +103,47 @@ def run(a) -> None:
     if not name:
         guess = _git_name() or "the developer"
         name = guess if a.yes or a.json else _ask(f"What should agents call you? [{guess}] ", guess)
-    write_json(CONFIG, {"source": config.DEFAULTS["source"], **saved, "name": name})
+    updated = {"source": config.DEFAULTS["source"], **saved, "name": name}
+    if selected:
+        updated["model_cli"] = selected
+    updated.update(source="t3" if srcs == ["t3"] else "claude-code", sources=srcs)
 
     with run_lock() as mine:
         if not mine:
             sys.exit("Another agent-habits run is reading chats right now. Try again in a few minutes.")
         started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         say(f"Reading your last {a.days} days of chats from {' and '.join(AGENT_NAMES.get(x, x) for x in srcs)}...")
-        new_pairs = extract.add_pairs(PAIRS, days=a.days)
-        write_json(PROJECTS, extract.project_map(PAIRS))
-        pairs = read_jsonl(PAIRS)
+        new_pairs = extract.add_pairs(PAIRS, days=a.days, names=srcs)
+        window = extract.window(PAIRS, srcs, a.days, updated.get("shortlist", False))
+        pairs = read_jsonl(window)
         done = {l["pair_id"] for l in read_jsonl(LABELS)}
         todo = sum(p["pair_id"] not in done for p in pairs)
         calls = math.ceil(todo / label.BATCH)
         rounds = 1 + math.ceil((calls - 1) / 3) if calls else 0  # first batch runs alone
-        minutes = max(1, round(rounds * CALL_SECONDS[model.cli()] / 60))
+        if not selected:
+            sys.exit("Choose --model-cli codex or --model-cli claude. Nothing was sent.")
+        minutes = max(1, round(rounds * CALL_SECONDS.get(selected, 0) / 60))
         say(f"Found {len(pairs)} of your messages in {len({p['thread'] for p in pairs})} threads.")
         labeled = 0
         if todo:
-            say(f"Next, {model.cli()} reads them through your own login: short excerpts (your message and the end of\n"
-                f"the agent's reply before it), {calls} calls, about {minutes} min. Anything that looked like a key or\n"
-                f"password was already left out, and nothing else leaves this machine.")
-            if not (a.yes or a.json) and _ask("Go ahead? [Y/n] ", "y").lower().startswith("n"):
+            say(f"{selected} will receive {todo} message excerpts, prior reply snippets and activity flags.\n"
+                f"About {minutes} min for {calls} batches. One extra call may use evidence to write habits.")
+            if not (a.yes or a.json) and _ask("Go ahead? [y/N] ", "n").lower() not in ("yes", "y"):
                 say("Stopped. Nothing was sent.")
                 return
-            labeled = label.label_file(PAIRS, LABELS)
+        elif pairs and not (a.yes or a.json):
+            say(f"All messages already have labels. {selected} may still use saved evidence to write habits.")
+            if _ask("Go ahead? [y/N] ", "n").lower() not in ("yes", "y"):
+                say("Stopped. Nothing was sent.")
+                return
+        write_json(CONFIG, updated)
+        write_json(PROJECTS, extract.project_map(PAIRS))
+        if todo:
+            labeled = label.label_file(window, LABELS)
             if labeled != todo:
                 sys.exit(f"Setup stopped. Saved {labeled} of {todo} pending labels. Run setup again to resume.")
         state = load_state()
-        changes = promote.promote(state, cap=SETUP_CAP)
+        changes = promote.promote(state, cap=SETUP_CAP, pairs_path=window, days=a.days)
         added = changes.get("added", [])
         state["last_nightly"] = {"at": started, "new_pairs": new_pairs, "labeled": labeled, "changes": changes,
                                  "setup": True}
@@ -150,7 +182,7 @@ def run(a) -> None:
     # never --yes or --json (scripts and the plugin), which keep every habit but write nowhere else.
     if others and not (a.json or a.yes):
         listed = ", ".join(f"{deliver.NAMES[x]} ({deliver.TARGETS[x][1]})" for x in others)
-        if not _ask(f"\nAlso give these habits to {listed}? [Y/n] ", "y").lower().startswith("n"):
+        if _ask(f"\nAlso give these habits to {listed}? [y/N] ", "n").lower() in ("yes", "y"):
             write_json(CONFIG, {**read_json(CONFIG, {}), "write_to": deliver.enabled() + others})
     write_report(state)
     files = deliver.sync(state)

@@ -41,27 +41,27 @@ def _qualifies(c: dict) -> bool:
 
 
 def promote(state: dict, today: str | None = None, word=cluster.word, now: str | None = None,
-            cap: int = MAX_ADDS_PER_DAY) -> dict:
+            cap: int = MAX_ADDS_PER_DAY, *, pairs_path=PAIRS, days=WINDOW_DAYS) -> dict:
     """Update state in place. Returns {"added": [...], "superseded": [...]} (only non-empty keys).
 
     `cap` is the most new habits a day. `setup` lifts it: there the developer reviews every habit at once."""
     today = today or date.today().isoformat()
     now = now or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-    since = (datetime.fromisoformat(now[:19]) - timedelta(days=WINDOW_DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
+    since = (datetime.fromisoformat(now[:19]) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
     habits = state["habits"]
     for h in habits.values():
         merged = cluster.canonical(h["category"])
         if h["status"] == "live" and merged != h["category"]:
             h["status"] = "dropped" if merged == "none" else "superseded"
             h["superseded_by"] = merged
-    cands = cluster.group(PAIRS, LABELS, since=since)
+    cands = cluster.group(pairs_path, LABELS, since=since)
     gone = {h["category"] for h in habits.values() if h["status"] == "dropped"}
     covered = {h["category"] for h in habits.values() if h["scope"] == "global" and h["status"] == "live"}
 
     fresh = []
     rule_ids = set()
     live_cats = {h["category"] for h in habits.values() if h["status"] == "live"}
-    for c in cluster.rules(PAIRS, LABELS, since=since):
+    for c in cluster.rules(pairs_path, LABELS, since=since):
         hid = habit_id(c["scope"], c["project"], c["category"])
         # a rule in a category that already has a live habit (any scope) is a duplicate, decided here, not by
         # the model, whose verdict on "global rule vs local habit" varied between runs
