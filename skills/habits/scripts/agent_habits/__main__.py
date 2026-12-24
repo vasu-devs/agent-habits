@@ -1,4 +1,4 @@
-"""`python -m agent_habits`: the same CLI (the session hook starts catch-up runs this way)."""
 from .cli import main
 
-main()
+if __name__ == "__main__":  # worker processes import this file again
+    main()

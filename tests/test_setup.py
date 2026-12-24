@@ -189,8 +189,14 @@ class CatchUpTest(unittest.TestCase):
         self.data = self.home / "habits"
         (self.home / "chats").mkdir()
         self.data.mkdir()
-        (self.data / "config.json").write_text(json.dumps({"claude_projects": str(self.home / "chats")}))
-        self.env = {**os.environ, "HOME": str(self.home), "HABITS_HOME": str(self.data)}
+        (self.data / "config.json").write_text(json.dumps({"claude_projects": str(self.home / "chats"),
+                                                             "model_cli": "claude"}))
+        claude = self.home / "bin/claude"  # a chosen login; never reached, since there is nothing to label
+        claude.parent.mkdir()
+        claude.write_text("#!/bin/sh\nexit 1\n")
+        claude.chmod(0o755)
+        self.env = {**os.environ, "HOME": str(self.home), "HABITS_HOME": str(self.data),
+                    "PATH": f"{claude.parent}:{os.environ['PATH']}"}
         self.env.pop("AGENT_HABITS_LABELLING", None)
         self.env.pop("CLAUDE_PLUGIN_ROOT", None)
 

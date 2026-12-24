@@ -19,18 +19,15 @@ from .store import CONFIG, HOME, read_json, write_json
 
 
 def _exe() -> str:
-    """The command the hooks run. Prefer the installed script (uv tool, pipx, a venv); run from a source
-    checkout, name the source folder, since nothing else would find the package."""
+    """The command the hooks and the daily run use: this very copy, never another version that is on PATH."""
     if "/archive-v" in sys.prefix and shutil.which("uvx"):  # run through uvx: its environment is a cache entry
         return "uvx agent-habits"
-    beside = Path(sys.executable).parent / "agent-habits"  # a venv install, not activated
-    found = shutil.which("agent-habits") or (str(beside) if beside.exists() else None)
-    if found and "/plugins/" not in found:  # the plugin's bin/ is on PATH only inside its own sessions
-        return found
     entry = Path(__file__).resolve().parent.parent / "habits.py"
     if entry.exists():  # run as a skill, a plugin or a checkout
         return f"{shlex.quote(_python())} {shlex.quote(str(entry))}"
-    return f"{shlex.quote(sys.executable)} -m agent_habits"  # a package install whose script is not on PATH
+    beside = Path(sys.executable).parent / "agent-habits"  # a venv install, not activated
+    return (shutil.which("agent-habits") or (str(beside) if beside.exists() else None)
+            or f"{shlex.quote(sys.executable)} -m agent_habits")
 
 
 def _python() -> str:
@@ -119,9 +116,12 @@ def install(settings: Path, agents: list[str], daily: str | None = None, model_c
     for a in deliver.enabled():
         print(f"{deliver.NAMES[a]}: a marked block in {deliver.path(a)}")
     if daily == "off":
-        print("Daily run switched off." if schedule.off() else "There was no daily run.")
+        schedule.off()
+        write_json(CONFIG, {**cfg, "auto_learn_hours": 0})  # the session hook must not learn either
+        print("Nothing is read on its own any more. /habits still works by hand.")
     elif daily:
         if model.cli():
+            write_json(CONFIG, {**cfg, "auto_learn_hours": config.DEFAULTS["auto_learn_hours"]})
             print(schedule.on([*shlex.split(_exe()), "nightly"], daily) + f" It uses your {model.cli()} login.")
         elif model.available():
             sys.exit("Choose who does the daily reading: --model-cli " + " or --model-cli ".join(model.available()))

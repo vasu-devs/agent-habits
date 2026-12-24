@@ -112,6 +112,50 @@ class SkillTest(unittest.TestCase):
         self.assertEqual((self.home / ".codex/AGENTS.md").read_text().strip(), "# mine")
         self.assertFalse((self.home / "model-called").exists())
 
+    def session_start(self):
+        hook = json.loads(self.settings.read_text())["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        subprocess.run(["sh", "-c", hook], input=json.dumps({"cwd": str(self.home)}), capture_output=True, text=True,
+                       env={"HOME": str(self.home), "PATH": self.path}, timeout=30)
+
+    def test_no_to_daily_learning_means_no(self):
+        self.learn()
+        self.run_("found")
+        for said_no in (["--daily", "off"], []):                                # [] : both CLIs here, none chosen
+            self.run_("install", *said_no)
+            if not said_no:
+                cfg = json.loads((self.data / "config.json").read_text())
+                (self.data / "config.json").write_text(json.dumps({**cfg, "auto_learn_hours": 24}))
+            state = json.loads((self.data / "state.json").read_text())
+            state["last_nightly"]["at"] = "2026-01-01T00:00:00Z"                # long overdue
+            (self.data / "state.json").write_text(json.dumps(state))
+            self.session_start()
+            self.assertFalse((self.data / "data/catch-up.log").exists(), said_no)
+        self.run_("install", "--daily", "off")
+        self.assertIn("Learning: only when asked", self.run_("list"))
+
+    def test_hooks_run_this_copy_not_an_older_one_on_path(self):
+        self.stand_in("agent-habits", "exit 0")
+        self.run_("install")
+        self.assertIn(".agents/skills/habits/scripts/habits.py", self.settings.read_text())
+        self.assertNotIn("bin/agent-habits", self.settings.read_text())
+
+    def test_reading_in_parallel_gives_the_same_messages(self):
+        self.chats(sessions=9)
+        got = []
+        for big in (1 << 40, 0):                                                # one process, then workers
+            out = self.home / f"pairs{big}.json"
+            main = self.home / "big.py"
+            main.write_text("import json, sys\nfrom pathlib import Path\n"
+                            f"sys.path.insert(0, {str(self.entry.parent)!r})\nfrom agent_habits import extract_claude, files\n"
+                            f"files.BIG = {big}\nif __name__ == '__main__':\n"
+                            f"    Path({str(out)!r}).write_text(json.dumps(list(extract_claude.iter_pairs(30))))\n")
+            r = subprocess.run([sys.executable, str(main)], capture_output=True, text=True, timeout=60,
+                               env={"HOME": str(self.home), "PATH": self.path})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            got.append(json.loads(out.read_text()))
+        self.assertEqual(len(got[0]), 27)
+        self.assertEqual(got[0], got[1])
+
     def test_deleting_the_skill_leaves_harmless_hooks(self):
         self.run_("install")
         shutil.rmtree(self.home / ".agents/skills/habits")

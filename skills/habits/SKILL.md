@@ -66,7 +66,8 @@ have one, otherwise in plain text:
     python3 HABITS install --agents claude-code codex --daily 21:00 --model-cli claude
 
 `skip` means it's never suggested again. Agent names are `claude-code`, `codex`, `gemini`, `opencode` and
-`openclaw`. For `--model-cli`, use the one you are, if you're Claude or Codex. Leave out `--daily` if they said no.
+`openclaw`. For `--model-cli`, use the one you are, if you're Claude or Codex. If they said no
+to daily learning, pass `--daily off`: without it, Claude Code's session hook may still learn in the background.
 
 **7. Finish** in three lines at most: how many habits are live and in which agents, that they start with the
 next session, and that they can say "what have you learned about me?" or "forget that one" at any time.

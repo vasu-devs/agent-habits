@@ -190,6 +190,9 @@ def _catch_up() -> None:
     last = (load_state().get("last_nightly") or {}).get("at")
     if not hours or not last:  # switched off, or setup has not run (the first scan is the developer's call)
         return
+    from . import model
+    if not model.cli():  # no login chosen: starting anyway would fail at every session start
+        return
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds()
     if age < hours * 3600:
         return
