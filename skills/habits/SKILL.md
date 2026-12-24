@@ -51,11 +51,10 @@ their own quotes. Leave out internal IDs. Then ask these three things together, 
 have one, otherwise in plain text:
 
 - Keep all, or which numbers to drop or reword?
-- Which agents should get them? Offer the ones installed here (`~/.claude`, `~/.codex`, `~/.gemini`,
-  `~/.config/opencode`, `~/.openclaw`), all by default. Say that Claude Code gets a hook in its settings file, and
-  the others get a marked block in their global instructions file.
-- Learn from new chats once a day, at 21:00? It uses a few small calls on their Claude or Codex login.
-  This is only possible if `claude` or `codex` is installed.
+- Which agents should get them? Offer the ones `found` lists as installed, all by default. Say that Claude Code
+  gets a hook in its settings file, and the others get a marked block in their global instructions file.
+- Learn from new chats once a day, at 21:00? It uses a few small calls on their Claude or Codex login. If they
+  say no, nothing is read on its own. Skip this question if `found` lists no login for it.
 
 **6. Save and connect.** Only what they agreed to:
 

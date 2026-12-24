@@ -15,11 +15,13 @@ from __future__ import annotations
 import copy
 import json
 import re
+import shutil
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
-from . import cluster, config, extract, label, promote
+from . import cluster, config, deliver, extract, label, model, promote
 from .scrub import looks_injected
 from .setup import AGENT_NAMES, SETUP_CAP, _git_name
 from .store import (CONFIG, DATA, LABELS, PAIRS, PROJECTS, append_jsonl, load_state, read_json, read_jsonl,
@@ -280,6 +282,9 @@ def found(_a) -> None:
           + "\nThen show them to the developer, and pass their choices to keep:"
             "\n  <id>: <line>        save it          <id>: skip        never suggest it again"
             "\n  <id>: ONE-OFF: ...  or SAME: ...      file it as not a habit")
+    claude = shutil.which("claude") or (Path.home() / ".claude/projects").is_dir()
+    print("\nAgents installed here: " + (", ".join((["claude-code"] if claude else []) + deliver.detect()) or "none found")
+          + "\nLogins that can do the daily run: " + (", ".join(model.available()) or "none, so don't offer it"))
 
 
 def keep(text: str) -> None:

@@ -87,6 +87,7 @@ class SkillTest(unittest.TestCase):
         self.assertIn("2 habits qualify", found)
         self.assertIn(f'"{ASKS["verify"]}"', found)
         self.assertIn("7 times as a correction", found)
+        self.assertIn("Agents installed here: claude-code, codex", found)
         self.assertFalse((self.data / "state.json").exists() and self.state())  # looking saves no habit
         out = self.run_("keep", stdin="g.verify_live: Run it end to end before calling it done.\ng.keep_going: skip\n")
         self.assertIn("Saved 1: g.verify_live", out)
