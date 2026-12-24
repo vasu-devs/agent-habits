@@ -64,7 +64,7 @@ def add_hooks(settings: Path) -> None:
     """The Claude Code hooks: habits at session start, the finish check at the end of a turn."""
     data = read_json(settings, {}) if settings.exists() else {}
     if settings.exists() and not (isinstance(data, dict) and data):
-        if settings.read_text().strip() not in ("", "{}"):
+        if settings.read_text(encoding="utf-8").strip() not in ("", "{}"):
             sys.exit(f"{settings} is not valid JSON; fix it first")
         data = {}
     _backup(settings)
@@ -81,7 +81,7 @@ def add_hooks(settings: Path) -> None:
                        "hooks": [{"type": "command", "command": f"{exe} {sub}", "timeout": 10}]})
         hooks[event] = groups
     settings.parent.mkdir(parents=True, exist_ok=True)
-    settings.write_text(json.dumps(data, indent=2) + "\n")
+    settings.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Claude Code: hooks added to {settings}" + (" (backup next to it)" if len(data) > 1 or data != {"hooks": hooks} else ""))
 
 
@@ -140,7 +140,7 @@ def remove_hooks(settings: Path) -> None:
             data["hooks"][event] = kept
         else:
             data["hooks"].pop(event, None)
-    settings.write_text(json.dumps(data, indent=2) + "\n")
+    settings.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Claude Code: hooks removed from {settings}")
 
 

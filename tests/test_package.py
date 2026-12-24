@@ -153,6 +153,26 @@ class InstallTest(unittest.TestCase):
         self.assertIn("# my rules", agents.read_text())
 
 
+    def test_other_text_in_settings_is_not_rewritten(self):
+        self.settings.write_text(json.dumps({"note": "caf\u00e9 \u2014 ok", "hooks": {}}, ensure_ascii=False), encoding="utf-8")
+        for step in ("install", "uninstall"):
+            cli([step, "--settings", str(self.settings)], self.home)
+            self.assertIn("caf\u00e9 \u2014 ok", self.settings.read_text(encoding="utf-8"), step)
+
+    def test_uninstall_removes_a_file_that_only_held_the_block(self):
+        from agent_habits import deliver
+        made, link = self.home / "GEMINI.md", self.home / "linked.md"
+        deliver.write_block(made, "- a habit")
+        deliver.write_block(made, "")
+        self.assertFalse(made.exists())
+        (self.home / "dotfile.md").write_text("")                         # a file kept elsewhere and linked in
+        link.symlink_to(self.home / "dotfile.md")
+        deliver.write_block(link, "- a habit")
+        deliver.write_block(link, "")
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.read_text().strip(), "")
+
+
 class NameTest(unittest.TestCase):
     def test_session_context_uses_the_configured_name(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:

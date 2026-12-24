@@ -131,7 +131,7 @@ class DeliveryTest(unittest.TestCase):
             code = f"import sys; sys.path.insert(0, {str(SRC)!r}); from agent_habits import deliver; deliver.remove_all()"
             subprocess.run([sys.executable, "-c", code], env=env, check=True, timeout=30)
             self.assertEqual((home / ".codex/AGENTS.md").read_text(), "mine\n")
-            self.assertNotIn("agent-habits", (home / ".gemini/GEMINI.md").read_text())
+            self.assertFalse((home / ".gemini/GEMINI.md").exists())  # it held nothing else
 
 
 class StrictSchemaTest(unittest.TestCase):

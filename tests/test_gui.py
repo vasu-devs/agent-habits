@@ -155,7 +155,7 @@ s.action('/manage',{})
 assert not s.view()['suggestions'][0]['isNew']
 body['edits']['g.verify_live']=None
 s.action('/apply',body)
-assert 'Verify it locally.' not in Path('.codex/AGENTS.md').read_text()
+assert not Path('.codex/AGENTS.md').exists()
 assert saved_library()['habits']==[]
 """])
         self.assertEqual(r.returncode,0,r.stderr)

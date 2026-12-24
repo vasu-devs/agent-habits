@@ -43,7 +43,7 @@ def enabled() -> list[str]:
 
 
 def write_block(file: Path, body: str) -> None:
-    text = file.read_text() if file.exists() else ""
+    text = file.read_text(encoding="utf-8") if file.exists() else ""
     block = f"{BEGIN}\n{body}\n{END}" if body else ""
     if BEGIN in text and END in text:
         head, rest = text.split(BEGIN, 1)
@@ -53,7 +53,15 @@ def write_block(file: Path, body: str) -> None:
     else:
         return
     if new != text:
-        file.write_text(new)
+        _put(file, new)
+
+
+def _put(file: Path, text: str) -> None:
+    """Write the file, or delete it when nothing but the block was in it: then this package created it."""
+    if text.strip() or file.is_symlink():  # a link is someone's dotfiles setup: empty it, keep the link
+        file.write_text(text, encoding="utf-8")
+    else:
+        file.unlink()
 
 
 def sync(state: dict) -> list[Path]:
@@ -77,8 +85,8 @@ def remove_all() -> list[Path]:
     done = []
     for agent in TARGETS:
         file = path(agent)
-        if file.exists() and BEGIN in (text := file.read_text()) and END in text:
+        if file.exists() and BEGIN in (text := file.read_text(encoding="utf-8")) and END in text:
             head, rest = text.split(BEGIN, 1)
-            file.write_text(head.rstrip("\n") + "\n" + rest.split(END, 1)[1].lstrip("\n"))
+            _put(file, head.rstrip("\n") + "\n" + rest.split(END, 1)[1].lstrip("\n"))
             done.append(file)
     return done

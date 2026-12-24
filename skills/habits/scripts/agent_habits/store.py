@@ -31,7 +31,7 @@ def habit_id(scope: str, project: str | None, category: str) -> str:
 
 def read_json(path: Path, default):
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return default
 
