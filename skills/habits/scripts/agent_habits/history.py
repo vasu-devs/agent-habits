@@ -207,9 +207,10 @@ def _openclaw(root, since):
                             skip.add(sid)
                 active = {row[1] for row in db.execute("PRAGMA table_info(session_transcript_active_events)")}
                 restrict = ""
-                if {"session_id", "seq"} <= active:
+                seq = "event_seq" if "event_seq" in active else "seq"  # OpenClaw 2026.12.20 has event_seq
+                if {"session_id", seq} <= active:
                     restrict = (" WHERE EXISTS (SELECT 1 FROM session_transcript_active_events a "
-                                "WHERE a.session_id=e.session_id AND a.seq=e.seq)")
+                                f"WHERE a.session_id=e.session_id AND a.{seq}=e.seq)")
                 rows = db.execute(f"SELECT session_id, event_json, {blob} FROM transcript_events e"
                                   f"{restrict} ORDER BY session_id,seq")
                 for sid, session in groupby(rows, lambda r: r[0]):

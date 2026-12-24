@@ -87,6 +87,14 @@ class HistoryTest(unittest.TestCase):
                            [(i,json.dumps(row)) for i,row in enumerate(rows)])
         db.close()
         self.check("openclaw", self.home)
+        with sqlite3.connect(root / "agent/openclaw-agent.sqlite") as db:  # a rewound message is not in the active list
+            db.executemany("INSERT INTO transcript_events VALUES ('s',?,?,null)", [
+                (i, json.dumps({**rows[2], "id": str(i), "message": dict(role=r, content=c)}))
+                for i, r, c in ((3, "assistant", "Here it is."), (4, "user", "Rewound message"))])
+            db.execute("CREATE TABLE session_transcript_active_events(session_id, active_position, event_seq)")
+            db.executemany("INSERT INTO session_transcript_active_events VALUES ('s',?,?)", [(i, i) for i in range(4)])
+        db.close()
+        self.check("openclaw", self.home)
         if shutil.which("zstd"):
             compressed = subprocess.check_output(["zstd", "-qc"], input=json.dumps(rows[0]).encode())
             with sqlite3.connect(root / "agent/openclaw-agent.sqlite") as db:

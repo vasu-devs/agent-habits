@@ -1,6 +1,6 @@
 {
   "name": "agent-habits",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Learns the follow-ups you keep typing to your coding agents, and has every agent do them unasked.",
   "author": { "name": "Vasudev Siddh" },
   "homepage": "https://github.com/vasu-devs/agent-habits",
