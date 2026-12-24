@@ -52,7 +52,9 @@ def sessions(root: Path) -> None:
         rec("response_item", {"type": "function_call", "name": "shell",
                                "arguments": json.dumps({"command": ["bash", "-lc", "git push"]})}),
         said("Ran it, all good.", "2026-12-19T10:09:00Z"),
-        user("show me a screenshot", "2026-12-19T10:10:00Z", "m3"),
+        rec("response_item", {"type": "function_call", "name": "request_user_input_async",
+                               "arguments": json.dumps({"questions": [{"title": "Shall I check it on a phone?"}]})}),
+        user("Shall I check it on a phone?\nshow me a screenshot", "2026-12-19T10:10:00Z", "m3"),  # only the answer is theirs
         '{"timestamp": "2026-12-19T10:11:00Z", "type": "response_item", "payload": {"type": "mess',  # half written
     ]) + "\n")
     (day / "rollout-exec.jsonl").write_text("\n".join([

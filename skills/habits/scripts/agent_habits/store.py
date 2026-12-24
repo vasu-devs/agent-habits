@@ -76,6 +76,7 @@ def run_lock():
     """Yields True for the one process that may read and label chats now (nightly, a catch-up run or setup);
     False if another holds it. The lock is released when the process exits, even if it crashes."""
     HOME.mkdir(parents=True, exist_ok=True)
+    HOME.chmod(0o700)  # excerpts of private chats live here
     fh = open(HOME / "run.lock", "w")
     try:
         fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)

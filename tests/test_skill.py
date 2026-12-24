@@ -149,6 +149,10 @@ class SkillTest(unittest.TestCase):
         self.assertIn("g.no_made_up_facts  (everywhere; said as a rule: Never invent facts.)", found)
         self.assertIn("1 habits qualify", found)
 
+    def test_prompts_a_program_sends_are_not_read(self):
+        self.chats(first="Always summarise this conversation log in the house style. " + "Rules for the summary. " * 14)
+        self.assertIn("Worth reading: 14 of them", self.run_("scan"))           # seven threads, one template
+
     def test_move_pins_a_habit_to_one_project(self):
         self.learn()
         self.run_("keep", stdin="g.verify_live: Run it end to end.\ng.keep_going: Keep going.")

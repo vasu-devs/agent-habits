@@ -27,7 +27,8 @@ NOT_TYPED = ("<command-name>", "<local-command", "<command-message>", "Caveat:",
              "[Request interrupted", "<task-notification>", "<system-reminder>",
              # T3 Code, when it hosts the session: results of delegated tasks, messages from other agents,
              # context handoffs, restart notes and its own resume prompt
-             "Delegated task node:", "[T3 Code: the agent in", "Context handoff (", "Note: the T3 server restarted")
+             "Delegated task node:", "[T3 Code: the agent in", "Context handoff (", "Note: the T3 server restarted",
+             "Continue where you left off. Your last turn was cut short", "Update on pull request #")
 RESUME = {"Continue where you left off."}
 DELEGATED = re.compile(r"^Act as (?:the|a|an) [\w -]{1,40} sub-?agent", re.I)  # a brief written by another agent
 HEADLESS = {"sdk-cli"}  # `claude -p` runs: scripts, not a person typing

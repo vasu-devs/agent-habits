@@ -23,7 +23,7 @@ from .features import VISUAL_TOOLS, changed, command, empty, finish, own_words
 from .scrub import has_secret, scrub
 
 TYPED_SOURCES = {"cli", "vscode"}  # interactive sessions; "exec" and {"subagent": ...} are not a person typing
-NOT_TYPED_CODEX = NOT_TYPED + ("<", "# AGENTS.md instructions", "Update on pull request #", "[Historical user",
+NOT_TYPED_CODEX = NOT_TYPED + ("<", "# AGENTS.md instructions", "[Historical user",
                                "Automatic approval review", "[T3 Code:")
 NOISE = re.compile(rb'"type":"(?:event_msg|reasoning|function_call_output|custom_tool_call_output)"')
 CODE_TOOL = re.compile(r"\btools\.(\w+)\(")
@@ -39,6 +39,18 @@ def _typed(p: dict) -> str | None:
     if not text or text.startswith(NOT_TYPED_CODEX) or text.startswith("/") or text in RESUME:
         return None
     return text
+
+
+def _questions(p: dict) -> list[str]:
+    """Questions the agent put to the developer. Some hosts file the answer as a user message that starts
+    with the question, which would read as the developer's own words."""
+    if not str(p.get("name") or "").startswith("request_user_input"):
+        return []
+    try:
+        items = json.loads(p.get("arguments") or p.get("input") or "").get("questions", [])
+        return [str(q[k]).strip() for q in items for k in ("title", "question") if q.get(k)]
+    except (ValueError, AttributeError, TypeError):
+        return []
 
 
 def _tool(p: dict, f: dict, tools: set) -> None:
@@ -66,6 +78,7 @@ def _tool(p: dict, f: dict, tools: set) -> None:
 
 def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[dict]:
     f, tools, last_text, started, cwd, thread = empty(), set(), "", False, None, path.stem
+    asked: list[str] = []
     with path.open("rb") as fh:
         for line in fh:
             if NOISE.search(line, 0, 300):  # tool output, reasoning, UI events: most of the file, never typed
@@ -88,6 +101,9 @@ def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[d
                 continue
             text = _typed(p)
             if text is not None:
+                for question in asked:
+                    text = text.replace(question, "")
+                text = text.strip()
                 at = (e.get("timestamp") or "")[:19]
                 if not started and DELEGATED.search(text):
                     return  # a sub-agent thread opened by another agent's brief
@@ -116,6 +132,7 @@ def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[d
                     last_text = said
             elif p.get("type") in ("function_call", "custom_tool_call"):
                 _tool(p, f, tools)
+                asked += _questions(p)
 
 
 def iter_pairs(days: float = 45, skip: set | None = None, root: Path | None = None) -> Iterator[dict]:

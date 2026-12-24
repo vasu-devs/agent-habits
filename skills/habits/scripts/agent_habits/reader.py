@@ -21,13 +21,14 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import cluster, config, extract, label, promote
 from .scrub import looks_injected
-from .setup import AGENT_NAMES, SETUP_CAP
+from .setup import AGENT_NAMES, SETUP_CAP, _git_name
 from .store import (CONFIG, DATA, LABELS, PAIRS, PROJECTS, append_jsonl, load_state, read_json, read_jsonl,
                     run_lock, save_state, write_json)
 
 QUEUE = DATA / "reading.json"  # the messages picked for this reading, in page order
 PAGE_CHARS = 18_000            # agents cut long command output; this fits under the limits of every CLI tested
 ASK, TAIL, LONG = 260, 110, 400
+TEMPLATE = 5  # a long opening shared by this many threads was sent by a program, not typed
 NOTE = re.compile(r"^(\d+)\s+(rule\s+(global|project)\s+([23])\s+([a-z][a-z0-9_]*)\s*:\s*(.+)|(new:)?[a-z][a-z0-9_]*"
                   r"(\s+again)?(\s*\|\s*.+)?)$")
 
@@ -49,7 +50,7 @@ Note a rule only if a careful senior engineer would agree agents should work tha
 NOTE ONLY WHAT MATTERS, one line each, by number. Most messages need no line at all:
   12 verify_live                 a follow-up ask of that kind
   12 verify_live again           ... and they signalled they expected it already ("again", "I told you")
-  12 verify_live | <their words> ... quoting the exact part of a long message
+  12 verify_live | <their words> ... their exact words, when the message is long or opens with pasted text
   31 rule global 3 no_made_up_facts: Never invent facts; say what is missing.
                                  a standing rule: global or project, firmness 2 (clear) or 3 (emphatic)
 """
@@ -57,8 +58,11 @@ NOTE ONLY WHAT MATTERS, one line each, by number. Most messages need no line at 
 
 def _pick(rows: list[dict], most: int) -> list[dict]:
     """Which messages are worth an agent's attention: short follow-ups and anything phrased as a standing
-    rule. Likely ones first, across the whole window, then the newest, up to `most`."""
-    rows = [p for p in rows if extract.signal(p) or (not p.get("first") and len(p["ask"]) <= LONG)]
+    rule, without prompts a program sends. Likely ones first, across the whole window, then the newest, up to `most`."""
+    opening = lambda p: p["ask"][:40]
+    openings = Counter(opening(p) for p in rows if p.get("first") and len(p["ask"]) > ASK)
+    rows = [p for p in rows if openings[opening(p)] < TEMPLATE and
+            (extract.signal(p) or (not p.get("first") and len(p["ask"]) <= LONG))]
     rows.sort(key=lambda p: p["at"], reverse=True)
     rows.sort(key=lambda p: not extract.signal(p))  # stable: newest first within each half
     return rows[:most]
@@ -81,6 +85,9 @@ def scan(a) -> None:
             sys.exit("Another run is reading chats right now. Try again in a few minutes.")
         extract.add_pairs(PAIRS, days=a.days, names=names)
         write_json(PROJECTS, _projects(extract.project_map(PAIRS)))
+    cfg = read_json(CONFIG, {})
+    if not cfg.get("name") and _git_name():
+        write_json(CONFIG, {**cfg, "name": _git_name()})
     rows = _unread(a.days, names)
     picked = _pick(rows, a.max)
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
