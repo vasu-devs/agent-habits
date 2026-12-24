@@ -50,6 +50,7 @@ Note a rule only if a careful senior engineer would agree agents should work tha
 NOTE ONLY WHAT MATTERS, one line each, by number. Most messages need no line at all:
   12 verify_live                 a follow-up ask of that kind
   12 verify_live again           ... and they signalled they expected it already ("again", "I told you")
+  12 visual_proof                a second kind for the same message, if it asks for both
   12 verify_live | <their words> ... their exact words, when the message is long or opens with pasted text
   31 rule global 3 no_made_up_facts: Never invent facts; say what is missing.
                                  a standing rule: global or project, firmness 2 (clear) or 3 (emphatic)
@@ -187,7 +188,7 @@ def note(text: str) -> None:
         rows = {p["pair_id"]: {"pair_id": p["pair_id"], "is_followup_ask": False, "category": "none", "trigger": "",
                                "expected_default": "", "is_correction": False, "quote": "", "rule": "", "rule_name": "",
                                "firmness": 0, "sound": False, "rule_scope": ""} for _, p in page}
-        wrong = []
+        more, wrong = [], []  # more: a second kind for the same message is a row of its own
         for raw in filter(None, map(str.strip, text.splitlines())):
             if raw.lower() == "none":
                 continue
@@ -213,11 +214,14 @@ def note(text: str) -> None:
             elif said and said.lower() not in ask.lower():
                 wrong.append(f"{raw[:80]}  <- those words are not in that message")
             else:
+                if row["is_followup_ask"] and row["category"] != kind:
+                    row = {**row, "rule": "", "rule_name": "", "rule_scope": "", "firmness": 0, "sound": False}
+                    more.append(row)
                 row.update(is_followup_ask=True, category=kind, is_correction=bool(m[8]),
                            quote=said[:120] or row["quote"])
         if wrong:
             sys.exit("Nothing saved. Fix these lines and send the whole page's notes again:\n  " + "\n  ".join(wrong))
-        for row in rows.values():
+        for row in [*rows.values(), *more]:
             append_jsonl(LABELS, row)
         kept = sum(r["is_followup_ask"] or bool(r["rule"]) for r in rows.values())
     print(f"Saved: {kept} noted, {len(rows) - kept} passed over.\n")

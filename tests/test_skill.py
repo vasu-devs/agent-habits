@@ -193,6 +193,15 @@ class SkillTest(unittest.TestCase):
         self.assertIn("g.no_made_up_facts  (everywhere; said as a rule: Never invent facts.)", found)
         self.assertIn("1 habits qualify", found)
 
+    def test_one_message_can_ask_for_two_things(self):
+        self.chats()
+        self.run_("scan")
+        both = self.numbers(self.run_("read"), "> " + ASKS["verify"])
+        self.run_("note", stdin="\n".join(f"{n} verify_live\n{n} visual_proof" for n in both))
+        found = self.run_("found")
+        self.assertIn("g.verify_live", found)
+        self.assertIn("g.visual_proof", found)
+
     def test_prompts_a_program_sends_are_not_read(self):
         self.chats(first="Always summarise this conversation log in the house style. " + "Rules for the summary. " * 14)
         self.assertIn("Worth reading: 14 of them", self.run_("scan"))           # seven threads, one template
