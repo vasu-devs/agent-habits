@@ -227,7 +227,8 @@ class SkillTest(unittest.TestCase):
         self.run_("nightly", "--days", "30")
         self.assertFalse((self.home / "model-called").exists())
 
-    def test_daily_run_with_each_scheduler(self):
+    @unittest.skipIf(sys.platform == "darwin", "a Mac uses launchd: tests/launchd.sh checks the real one")
+    def test_daily_run_with_each_linux_scheduler(self):
         log = self.home / "sched.log"
         self.stand_in("systemctl", f'echo "$@" >> {log}')
         out = self.run_("install", "--daily", "21:30", "--model-cli", "codex")

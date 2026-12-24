@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-24.04]
         python: ["3.9", "3.13"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -20,5 +20,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: sh tests/run.sh python
       - name: The daily run, through launchd
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !cancelled()
         run: sh tests/launchd.sh
