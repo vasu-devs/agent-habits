@@ -10,7 +10,7 @@ import time
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+SRC = Path(__file__).resolve().parent.parent / "skills/habits/scripts"
 SCRATCH = "/var/tmp" if os.path.isdir("/var/tmp") else None
 
 DRIVER = textwrap.dedent(r'''
@@ -229,7 +229,7 @@ class CatchUpTest(unittest.TestCase):
 
     def test_never_before_setup_and_nudges_once(self):
         first = self.hook()
-        self.assertIn("agent-habits setup", first.stdout)
+        self.assertIn("/habits", first.stdout)
         self.assertEqual(self.hook().stdout.strip(), "")
         time.sleep(1)
         self.assertFalse((self.data / "state.json").exists(), "no scan may start before setup")

@@ -705,7 +705,7 @@ function showPage(library){
  $('manage').disabled=$('discover').disabled=false
  $('heading').textContent=title
  $('hint').textContent=hint
- $('notice').lastChild.textContent=library?'In the terminal, run agent-habits list to see habit IDs and status.':
+ $('notice').lastChild.textContent=library?'Ask any agent /habits to change these in chat.':
    s.phase==='choose'||s.phase==='scan'?'No excerpts sent until you start analysis.':'Private session on this device'
  error(!library&&s.phase==='choose'?s.error:'')
 }

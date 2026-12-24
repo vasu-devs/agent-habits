@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from datetime import date
 
-ENTRY = Path(__file__).resolve().parents[1] / "bin/agent-habits"
+ENTRY = Path(__file__).resolve().parents[1] / "skills/habits/scripts/habits.py"
 FAKE = r'''
 import json, os, sys
 from pathlib import Path

@@ -80,8 +80,7 @@ class Session:
         self.pending = 0
         self.draft = None
         self.manage_only = False
-        self.installed = setup.plugin_installed() or any(install._ours(g) for g in
-            read_json(SETTINGS, {}).get("hooks", {}).get("SessionStart", []))
+        self.installed = setup.plugin_installed() or install.hooked(SETTINGS)
         self.reading = ""
         self.rows = []
         self.summary = {}
@@ -212,14 +211,14 @@ class Session:
             previous = deliver.enabled()
             cfg.update(name=name, write_to=chosen, codex=False)
             if not self.manage_only:
-                cfg["auto_learn_hours"] = 3 if body.get("auto") is True else 0
+                cfg["auto_learn_hours"] = config.DEFAULTS["auto_learn_hours"] if body.get("auto") is True else 0
             write_json(CONFIG, cfg)
             write_json(PROJECTS, extract.project_map(PAIRS))
             for agent in set(previous) - set(chosen):
-                deliver._write(deliver.path(agent), "")
+                deliver.write_block(deliver.path(agent), "")
             deliver.sync(state)
             if body.get("hooks") is True and not self.installed:
-                install.install(SETTINGS, quiet=True)
+                install.add_hooks(SETTINGS)
                 self.installed = True
             write_report(state)
             save_state(state)

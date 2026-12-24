@@ -9,7 +9,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[1] / "skills/habits/scripts"
 
 CODEX = r'''
 import sys, json
@@ -98,9 +98,9 @@ check(0)
 path = Path("custom.md")
 path.write_text("- [p.test] Test changes")
 check(0)
-deliver._write(path, "1. [p.test] Test changes differently")
+deliver.write_block(path, "1. [p.test] Test changes differently")
 check(0)
-deliver._write(path, "1. [p.test] Test changes")
+deliver.write_block(path, "1. [p.test] Test changes")
 check(1)
 """])
         self.assertEqual(r.returncode, 0, r.stderr)

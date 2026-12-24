@@ -17,15 +17,15 @@ import time
 from pathlib import Path
 from typing import Iterator
 
-from . import config
-from .extract_claude import AGENT_TAIL_CHARS, ASK_CHARS, NOT_TYPED, RESUME, _project
+from . import config, files
+from .extract_claude import AGENT_TAIL_CHARS, ASK_CHARS, DELEGATED, NOT_TYPED, RESUME, _project
 from .features import VISUAL_TOOLS, changed, command, empty, finish, own_words
 from .scrub import has_secret, scrub
 
 TYPED_SOURCES = {"cli", "vscode"}  # interactive sessions; "exec" and {"subagent": ...} are not a person typing
 NOT_TYPED_CODEX = NOT_TYPED + ("<", "# AGENTS.md instructions", "Update on pull request #", "[Historical user",
                                "Automatic approval review", "[T3 Code:")
-DELEGATED = re.compile(r"^Act as the [\w -]{1,40} sub-?agent", re.I)  # a brief written by another agent
+NOISE = re.compile(rb'"type":"(?:event_msg|reasoning|function_call_output|custom_tool_call_output)"')
 CODE_TOOL = re.compile(r"\btools\.(\w+)\(")
 CODE_CMD = re.compile(r"""\bcmd\s*:\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`([^`]*)`)""")
 PATCH_FILE = re.compile(r"\*\*\* (?:Update|Add) File: (\S+)")
@@ -66,10 +66,12 @@ def _tool(p: dict, f: dict, tools: set) -> None:
 
 def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[dict]:
     f, tools, last_text, started, cwd, thread = empty(), set(), "", False, None, path.stem
-    with path.open(errors="ignore") as fh:
+    with path.open("rb") as fh:
         for line in fh:
+            if NOISE.search(line, 0, 300):  # tool output, reasoning, UI events: most of the file, never typed
+                continue
             try:
-                e = json.loads(line)
+                e = json.loads(line.decode("utf-8", "ignore"))
             except ValueError:
                 continue  # a live session's last line can be half written
             p = e.get("payload") or {}
@@ -120,11 +122,4 @@ def iter_pairs(days: float = 45, skip: set | None = None, root: Path | None = No
     root = root or Path(config.load()["codex_sessions"])
     since_ts = time.time() - days * 86400
     since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(since_ts))
-    cache: dict = {}
-    for path in sorted(root.glob("**/*.jsonl")):
-        try:
-            if path.stat().st_mtime < since_ts:
-                continue
-        except OSError:
-            continue
-        yield from _session_pairs(path, since, cache, skip or set())
+    yield from files.pairs(_session_pairs, files.recent(root.glob("**/*.jsonl"), since_ts), since, skip or set())

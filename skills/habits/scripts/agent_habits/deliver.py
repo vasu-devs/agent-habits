@@ -42,7 +42,7 @@ def enabled() -> list[str]:
     return [a for a in chosen if a in TARGETS]
 
 
-def _write(file: Path, body: str) -> None:
+def write_block(file: Path, body: str) -> None:
     text = file.read_text() if file.exists() else ""
     block = f"{BEGIN}\n{body}\n{END}" if body else ""
     if BEGIN in text and END in text:
@@ -67,7 +67,7 @@ def sync(state: dict) -> list[Path]:
     for agent in agents:
         file = path(agent)
         if file.parent.is_dir():  # never create an agent's folder: it is not installed there
-            _write(file, body)
+            write_block(file, body)
             done.append(file)
     return done
 

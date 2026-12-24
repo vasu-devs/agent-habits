@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+SRC = Path(__file__).resolve().parent.parent / "skills/habits/scripts"
 SCRATCH = "/var/tmp" if os.path.isdir("/var/tmp") else None  # outside /tmp, which the finish check never scans
 
 

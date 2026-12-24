@@ -44,7 +44,7 @@ def stop_rule() -> str:
 def live_rule() -> str:
     n = config.name()
     return (f"In this thread, if {n} asks for the same follow-up twice, keep doing it unasked. If they ask you to "
-            "stop a habit above, stop for this thread; if they say for good, run `agent-habits drop <id>`.")
+            "stop a habit above, stop for this thread; if they say for good, drop it for good with the habits skill (or `agent-habits drop <id>`).")
 
 
 def _main_repo(cwd: str) -> str | None:
@@ -178,7 +178,7 @@ def _nudge(cwd: str) -> str:
         return ""
     HOME.mkdir(parents=True, exist_ok=True)
     NUDGED.write_text(date.today().isoformat() + "\n")
-    how = "the /agent-habits:setup command" if os.environ.get("CLAUDE_PLUGIN_ROOT") else "`agent-habits setup` in a terminal"
+    how = "/agent-habits:habits" if os.environ.get("CLAUDE_PLUGIN_ROOT") else "/habits"
     return ("agent-habits is installed but has not read past chats yet. In one line at the end of your first reply, "
             f"tell the developer they can run {how} to learn their habits (a few minutes; they review each one).")
 

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/habits/scripts"))
 from agent_habits import cluster
 from agent_habits.features import own_words as _own_words
 from agent_habits.scrub import has_secret, scrub

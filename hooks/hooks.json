@@ -2,10 +2,10 @@
   "description": "agent-habits: put learned habits at the top of each session; send an agent back once before it hands back unfinished work",
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/agent-habits\" inject", "timeout": 10 } ] }
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/habits/scripts/habits.py\" inject", "timeout": 10 } ] }
     ],
     "Stop": [
-      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/agent-habits\" stop", "timeout": 10 } ] }
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/habits/scripts/habits.py\" stop", "timeout": 10 } ] }
     ]
   }
 }

@@ -71,8 +71,10 @@ def promote(state: dict, today: str | None = None, word=cluster.word, now: str |
         rule_ids.add(hid)
         evidence = {k: c[k] for k in ("threads", "corrections", "quotes", "first", "last", "triggers", "defaults")}
         fresh.append((c, hid, {**evidence, "rule": c["rule"], "firmness": c["firmness"]}))
+    pinned = {h["category"] for h in habits.values() if h.get("pinned") and h["status"] == "live"}
     for c in cands:
-        if c["scope"] == "below-threshold":
+        if c["scope"] == "below-threshold" or (c["category"] in pinned  # placed by hand: never widened or doubled
+                                               and habit_id(c["scope"], c["project"], c["category"]) not in habits):
             continue
         hid = habit_id(c["scope"], c["project"], c["category"])
         evidence = {k: c[k] for k in ("threads", "corrections", "quotes", "first", "last", "triggers", "defaults")}

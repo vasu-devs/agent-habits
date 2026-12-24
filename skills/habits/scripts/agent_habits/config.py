@@ -13,6 +13,7 @@
   drop_categories   built-in kinds to switch off
   codex             also write the habits into a marked block of `codex_agents` (true/false)
   codex_agents      Codex's global instructions file
+  learn_since       the nightly run labels nothing older than this (set when an agent reads the backlog)
   auto_learn_hours  a session start runs a background catch-up when the last run is older than this (0: off)
 """
 from __future__ import annotations
@@ -38,7 +39,8 @@ DEFAULTS = {
     "drop_categories": [],
     "codex": False,
     "codex_agents": "~/.codex/AGENTS.md",
-    "auto_learn_hours": 3,
+    "learn_since": "",
+    "auto_learn_hours": 24,
 }
 
 

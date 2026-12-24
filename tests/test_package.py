@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+SRC = Path(__file__).resolve().parent.parent / "skills/habits/scripts"
 sys.path.insert(0, str(SRC))
 SCRATCH = "/var/tmp" if os.path.isdir("/var/tmp") else None
 
@@ -108,7 +108,7 @@ class InstallTest(unittest.TestCase):
 
     def test_install_twice_then_uninstall_leaves_other_settings_alone(self):
         for _ in range(2):
-            cli(["install", "--timer", "--settings", str(self.settings)], self.home)
+            cli(["install", "--settings", str(self.settings)], self.home)
         data = json.loads(self.settings.read_text())
         self.assertEqual(data["model"], "opus")
         starts = data["hooks"]["SessionStart"]
@@ -117,10 +117,6 @@ class InstallTest(unittest.TestCase):
         self.assertTrue(starts[1]["hooks"][0]["command"].endswith(" inject"))
         self.assertTrue(data["hooks"]["Stop"][0]["hooks"][0]["command"].endswith(" stop"))
         self.assertTrue(list(self.settings.parent.glob("settings.json.bak-agent-habits-*")))
-        self.assertTrue((self.home / ".config/systemd/user/agent-habits.timer").exists())
-        unit = (self.home / ".config/systemd/user/agent-habits.service").read_text()
-        self.assertIn("Environment=PATH=", unit)                          # systemd's own PATH lacks ~/.local/bin
-        self.assertIn(str(Path(sys.executable).parent), unit)
         self.assertEqual(json.loads((self.home / "data/config.json").read_text())["name"], "the developer")
 
         cli(["uninstall", "--settings", str(self.settings)], self.home)
@@ -130,7 +126,6 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(len(backups), 3)                                 # install, install, uninstall: none lost
         original = {"model": "opus", "hooks": {"SessionStart": [self.other]}}
         self.assertIn(original, [json.loads(b.read_text()) for b in backups])  # the pre-install file survives
-        self.assertFalse((self.home / ".config/systemd/user/agent-habits.timer").exists())
 
     def test_codex_block_is_opt_in_and_removed_on_uninstall(self):
         agents = self.home / ".codex/AGENTS.md"
@@ -146,7 +141,7 @@ class InstallTest(unittest.TestCase):
         cli(["install", "--settings", str(self.settings)], self.home)
         cli(["list"], self.home)
         self.assertEqual(agents.read_text(), "# my rules\n")              # not opted in: untouched
-        cli(["install", "--codex", "--settings", str(self.settings)], self.home)
+        cli(["install", "--agents", "claude-code", "codex", "--settings", str(self.settings)], self.home)
         from agent_habits import cli as cli_mod
         self.assertIn("codex", json.loads((data / "config.json").read_text())["write_to"])
         text = agents.read_text()

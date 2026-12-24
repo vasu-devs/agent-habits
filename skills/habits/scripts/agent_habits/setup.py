@@ -196,15 +196,14 @@ def run(a) -> None:
     elif a.no_hooks:
         say("\nClaude Code settings were left unchanged.")
     elif claude_code:
-        install.install(Path(a.settings), quiet=True)
+        install.add_hooks(Path(a.settings))
     if a.json:
         print(json.dumps({"habits": [{"id": hid, "line": state["habits"][hid]["line"],
                                       "evidence": _evidence(state["habits"][hid])} for hid in added]},
                          ensure_ascii=False), flush=True)
         return
     live = sum(h["status"] == "live" for h in state["habits"].values())
-    hooked = plugin or any(install._ours(g) for g in
-                            read_json(Path(a.settings), {}).get("hooks", {}).get("SessionStart", []))
+    hooked = plugin or install.hooked(Path(a.settings))
     where = (["Claude Code session hook"] if hooked else []) + [str(f) for f in files]
     say(f"\n{live} habit is live." if live == 1 else f"\n{live} habits are live.")
     say(f"Saved locally in {STATE}")

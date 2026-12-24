@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
 from typing import Iterator
 
-from . import config
+from . import config, files
 from .features import VISUAL_TOOLS, changed, command, empty, finish, own_words
 from .scrub import has_secret, scrub
 
@@ -28,6 +29,7 @@ NOT_TYPED = ("<command-name>", "<local-command", "<command-message>", "Caveat:",
              # context handoffs, restart notes and its own resume prompt
              "Delegated task node:", "[T3 Code: the agent in", "Context handoff (", "Note: the T3 server restarted")
 RESUME = {"Continue where you left off."}
+DELEGATED = re.compile(r"^Act as (?:the|a|an) [\w -]{1,40} sub-?agent", re.I)  # a brief written by another agent
 HEADLESS = {"sdk-cli"}  # `claude -p` runs: scripts, not a person typing
 
 
@@ -65,10 +67,12 @@ def _project(cwd: str, cache: dict) -> tuple[str, str]:
 
 def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[dict]:
     f, tools, last_text, started, cwd, headless = empty(), set(), "", False, None, False
-    with path.open(errors="ignore") as fh:
+    with path.open("rb") as fh:
         for line in fh:
+            if b'"type":"tool_result"' in line:  # tool output: most of the file, and never typed
+                continue
             try:
-                e = json.loads(line)
+                e = json.loads(line.decode("utf-8", "ignore"))
             except ValueError:
                 continue
             if e.get("entrypoint") in HEADLESS:
@@ -76,7 +80,7 @@ def _session_pairs(path: Path, since: str, cache: dict, skip: set) -> Iterator[d
             cwd = e.get("cwd") or cwd
             text = _typed(e)
             if text is not None:
-                if headless:
+                if headless or (not started and DELEGATED.search(text)):
                     return
                 if started and last_text and e.get("timestamp", "") >= since and e.get("uuid") not in skip:
                     own = own_words(text)
@@ -119,14 +123,7 @@ def iter_pairs(days: float = 45, skip: set | None = None, root: Path | None = No
     root = root or Path(config.load()["claude_projects"])
     since_ts = time.time() - days * 86400
     since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(since_ts))
-    cache: dict = {}
-    for path in sorted(root.glob("*/*.jsonl")):
-        try:
-            if path.stat().st_mtime < since_ts:
-                continue
-        except OSError:
-            continue
-        yield from _session_pairs(path, since, cache, skip or set())
+    yield from files.pairs(_session_pairs, files.recent(root.glob("*/*.jsonl"), since_ts), since, skip or set())
 
 
 def project_map(pairs: list[dict]) -> list[dict]:

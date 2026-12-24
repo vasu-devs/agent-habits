@@ -88,10 +88,12 @@ def snapshot(directory, rows):
     return path
 
 
+RULE = re.compile(r"\b(always|never|from now on|every time|remember to|by default|i told you)\b", re.I)
+
+
 def signal(p):
     """Optional local shortlist. Full history remains available for less obvious habits."""
-    return bool(re.search(r"\b(always|never|from now on|every time|remember to|by default|i told you)\b",
-                          p["ask"], re.I) or (not p.get("first") and re.search(
+    return bool(RULE.search(p["ask"]) or (not p.get("first") and re.search(
         r"\b(keep going|continue|cont|carry on|go ahead|why did you stop|show me|show us|visual proof|screenshots?"
         r"|test it|did you (test|run|verify)|actually (run|test|work)|verify|real run|end to end|commit|write it"
         r"|document|docli|docally|simpler|shorter|concise|in plain|draft|what should i say|reply to|review"
